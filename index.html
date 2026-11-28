@@ -65,8 +65,10 @@
         --radius-pill: 999px;
         --radius-sheet: 28px;
         --bar-height: 3.5rem;
-        --year-heading-height: 3rem;
-        --semester-heading-height: 2.5rem;
+        --year-heading-height: 2.5rem;
+        --semester-heading-height: 2rem;
+        --sticky-gap: 0.5rem;
+        --pill-transition-duration: 2.5s;
         --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.16);
         --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -106,7 +108,7 @@
       }
       html {
         color-scheme: light;
-        scroll-padding-top: var(--bar-height);
+        scroll-padding-top: calc(var(--bar-height) + var(--sticky-gap) + 1rem);
       }
       @media (prefers-reduced-motion: no-preference) {
         html {
@@ -371,21 +373,16 @@
         display: flex;
         gap: 0.25rem;
         padding: 0.25rem;
-        background: color-mix(in srgb, var(--surface) 80%, transparent);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid var(--border);
         border-radius: var(--radius-pill);
-        box-shadow: var(--shadow-floating);
         transform: translateX(-50%);
       }
       .program-chip {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 3.5rem;
+        /* WARNING: #liquid-glass-pill is sized for exactly three 3.5rem chips. */
+        width: 3.5rem;
         min-height: 2.5rem;
-        padding: 0 var(--space-2);
         border-radius: var(--radius-pill);
         color: var(--text-muted);
         text-decoration: none;
@@ -429,27 +426,35 @@
       }
       .year > h2 {
         position: sticky;
-        top: var(--bar-height);
+        top: calc(var(--bar-height) + var(--sticky-gap));
         z-index: 2;
         display: flex;
         align-items: center;
+        width: fit-content;
+        max-width: 100%;
         height: var(--year-heading-height);
         font-size: 1.563rem;
         color: var(--year-color);
-        background: var(--background);
-        border-bottom: 1px solid var(--border);
       }
       .semester {
         margin-top: var(--space-3);
       }
       .semester-header {
         position: sticky;
-        top: calc(var(--bar-height) + var(--year-heading-height));
+        top: calc(
+          var(--bar-height) + var(--sticky-gap) +
+            (var(--year-heading-height) - var(--semester-heading-height)) / 2
+        );
         z-index: 1;
         display: flex;
         align-items: center;
+        width: fit-content;
+        max-width: 100%;
         height: var(--semester-heading-height);
-        background: var(--background);
+        transition: transform var(--pill-transition-duration) var(--ease-out);
+      }
+      .semester-header[data-stuck="true"] {
+        transform: translateX(calc(var(--year-heading-width, 0px) + 2.5rem));
       }
       .semester-header h3 {
         color: var(--semester-color);
@@ -835,6 +840,27 @@
           transform: translate(-50%, 1rem) scale(0.96);
         }
       }
+      .back-to-top,
+      .program-switch {
+        background: linear-gradient(
+          145deg,
+          color-mix(in srgb, var(--surface) 55%, transparent),
+          color-mix(in srgb, var(--surface) 15%, transparent)
+        );
+        box-shadow:
+          inset 0 1px 1px rgb(245 245 245 / 0.5),
+          inset 0 -1px 1px rgb(0 0 0 / 0.12),
+          inset 0 0 12px rgb(245 245 245 / 0.1),
+          var(--shadow-floating);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
+      }
+      .program-switch {
+        backdrop-filter: blur(6px) url(#liquid-glass-pill) saturate(180%);
+      }
+      .back-to-top {
+        backdrop-filter: blur(6px) url(#liquid-glass-circle) saturate(180%);
+      }
       .back-to-top {
         position: fixed;
         right: var(--space-2);
@@ -845,22 +871,9 @@
         width: 3rem;
         height: 3rem;
         padding: 0;
-        background: linear-gradient(
-          145deg,
-          color-mix(in srgb, var(--surface) 55%, transparent),
-          color-mix(in srgb, var(--surface) 15%, transparent)
-        );
         border: 0;
         border-radius: 50%;
         color: var(--text);
-        box-shadow:
-          inset 0 1px 1px rgb(245 245 245 / 0.5),
-          inset 0 -1px 1px rgb(0 0 0 / 0.12),
-          inset 0 0 12px rgb(245 245 245 / 0.1),
-          var(--shadow-floating);
-        -webkit-backdrop-filter: blur(12px) saturate(180%);
-        backdrop-filter: blur(12px) saturate(180%);
-        backdrop-filter: blur(6px) url(#liquid-glass) saturate(180%);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -870,7 +883,8 @@
           transform 0.5s var(--ease-spring),
           visibility 0s linear 0.5s;
       }
-      .back-to-top::before {
+      .back-to-top::before,
+      .program-switch::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -905,6 +919,82 @@
       }
       .back-to-top[data-visible="true"]:active {
         transform: scale(0.94);
+      }
+      .year > h2::before,
+      .year > h2::after,
+      .semester-header::before,
+      .semester-header::after {
+        content: "";
+        position: absolute;
+        inset: 0 -1rem;
+        z-index: -1;
+        border-radius: var(--radius-pill);
+        opacity: 0;
+        transform: scale(0.9);
+        transform-origin: left center;
+        pointer-events: none;
+        transition:
+          opacity var(--pill-transition-duration) var(--ease-out),
+          transform var(--pill-transition-duration) var(--ease-out);
+      }
+      .year > h2::before,
+      .semester-header::before {
+        background: linear-gradient(
+          145deg,
+          color-mix(in srgb, var(--surface) 70%, transparent),
+          color-mix(in srgb, var(--surface) 35%, transparent)
+        );
+        box-shadow:
+          inset 0 1px 1px rgb(245 245 245 / 0.5),
+          inset 0 -1px 1px rgb(0 0 0 / 0.12),
+          var(--shadow-floating);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
+      }
+      .year > h2::before {
+        backdrop-filter: blur(6px) url(#liquid-glass-year) saturate(180%);
+      }
+      .semester-header::before {
+        backdrop-filter: blur(6px) url(#liquid-glass-semester) saturate(180%);
+      }
+      .year > h2::after,
+      .semester-header::after {
+        padding: 1px;
+        background: conic-gradient(
+          from 200deg,
+          rgb(245 245 245 / 0.85),
+          transparent 25%,
+          transparent 55%,
+          rgb(245 245 245 / 0.45) 78%,
+          transparent
+        );
+        -webkit-mask:
+          linear-gradient(var(--text) 0 0) content-box,
+          linear-gradient(var(--text) 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(var(--text) 0 0) content-box exclude,
+          linear-gradient(var(--text) 0 0);
+      }
+      .year > h2[data-stuck="true"]::before,
+      .year > h2[data-stuck="true"]::after,
+      .semester-header[data-stuck="true"]::before,
+      .semester-header[data-stuck="true"]::after {
+        opacity: 1;
+        transform: none;
+      }
+      .year-bar {
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--surface) 60%, transparent),
+          color-mix(in srgb, var(--surface) 20%, transparent)
+        );
+        box-shadow: inset 0 -1px 1px rgb(245 245 245 / 0.25);
+        backdrop-filter: blur(8px) url(#liquid-glass-bar) saturate(180%);
+      }
+      .year-links {
+        background: color-mix(in srgb, var(--surface-raised) 55%, transparent);
+        box-shadow: inset 0 1px 1px rgb(245 245 245 / 0.35);
       }
       @media (prefers-reduced-motion: reduce) {
         *,
@@ -967,9 +1057,25 @@
       <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="9" cy="9" r="1.5" /><path d="m21 15-4.5-4.5L5 21" /></symbol>
       <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></symbol>
       <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></symbol>
-      <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <filter id="liquid-glass-circle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2748%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%28255%2C0%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27url%28%23x%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="48" height="48" preserveAspectRatio="none" result="refractionMap" />
         <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-glass-pill" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27184%27%20height%3D%2748%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.12%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.88%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%28255%2C0%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.25%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.75%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27184%27%20height%3D%2748%27%20fill%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%27184%27%20height%3D%2748%27%20fill%3D%27url%28%23x%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3Crect%20width%3D%27184%27%20height%3D%2748%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="184" height="48" preserveAspectRatio="none" result="refractionMap" />
+        <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-glass-bar" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%274096%27%20height%3D%2756%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.55%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%274096%27%20height%3D%2756%27%20fill%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%274096%27%20height%3D%2756%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="4096" height="56" preserveAspectRatio="none" result="refractionMap" />
+        <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-glass-year" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%274096%27%20height%3D%2740%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%274096%27%20height%3D%2740%27%20fill%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%274096%27%20height%3D%2740%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="4096" height="40" preserveAspectRatio="none" result="refractionMap" />
+        <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="12" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-glass-semester" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%274096%27%20height%3D%2732%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%274096%27%20height%3D%2732%27%20fill%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%274096%27%20height%3D%2732%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="4096" height="32" preserveAspectRatio="none" result="refractionMap" />
+        <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="10" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
     <header class="site-header">
@@ -1425,6 +1531,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       const HIGHLIGHT_DURATION_MS = 3000;
       const SCROLL_KEY_PREFIX = "curriculum_scroll_";
       const SCROLL_SAVE_DELAY_MS = 150;
+      const STICKY_HEADING_SELECTORS = [".year > h2", ".semester-header"];
       const TOAST_DURATION_MS = 2500;
       const YEAR_OBSERVER_MARGIN = "-20% 0px -70% 0px";
       const IMAGE_WIDTH = 720;
@@ -1472,6 +1579,9 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       let activeCourse = null;
       let toastTimer = null;
       let scrollSaveTimer = null;
+      let stickyHeadings = [];
+      let yearHeadingResizeObserver = null;
+      let isStickyUpdateScheduled = false;
 
       initializeApplication();
 
@@ -1617,6 +1727,9 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         emptyMessage.hidden = true;
         refreshGradeDisplays();
         observeCurrentYear();
+        collectStickyHeadings();
+        observeYearHeadingWidths();
+        updateStuckHeadings();
       }
 
       function updateAddress(hash) {
@@ -1690,6 +1803,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         backToTopButton.addEventListener("click", scrollToTop);
         observeHeaderVisibility();
         window.addEventListener("scroll", scheduleScrollSave, { passive: true });
+        window.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
         window.addEventListener("pagehide", saveScrollPosition);
         gradeOptions.addEventListener("change", (event) =>
           updateGrade(activeCourse.code, event.target.value),
@@ -2322,6 +2436,47 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       function matchesQuery(row, query) {
         const searchableText = `${row.dataset.courseCode} ${row.querySelector(".course-title").textContent}`;
         return searchableText.toLowerCase().includes(query);
+      }
+
+      function observeYearHeadingWidths() {
+        yearHeadingResizeObserver?.disconnect();
+        yearHeadingResizeObserver = new ResizeObserver((entries) =>
+          entries.forEach(publishYearHeadingWidth),
+        );
+        document
+          .querySelectorAll(".year > h2")
+          .forEach((heading) => yearHeadingResizeObserver.observe(heading));
+      }
+
+      function publishYearHeadingWidth({ target }) {
+        target.parentElement.style.setProperty(
+          "--year-heading-width",
+          `${target.offsetWidth}px`,
+        );
+      }
+
+      function collectStickyHeadings() {
+        stickyHeadings = STICKY_HEADING_SELECTORS.flatMap((selector) =>
+          [...document.querySelectorAll(selector)].map((element) => ({
+            element,
+            stickyOffset: parseFloat(getComputedStyle(element).top),
+          })),
+        );
+      }
+
+      function scheduleStickyUpdate() {
+        if (isStickyUpdateScheduled) return;
+        isStickyUpdateScheduled = true;
+        requestAnimationFrame(updateStuckHeadings);
+      }
+
+      function updateStuckHeadings() {
+        isStickyUpdateScheduled = false;
+        for (const { element, stickyOffset } of stickyHeadings) {
+          const isStuck = element.getBoundingClientRect().top <= stickyOffset + 0.5;
+          const nextValue = String(isStuck);
+          if (element.dataset.stuck !== nextValue) element.dataset.stuck = nextValue;
+        }
       }
 
       function observeCurrentYear() {
