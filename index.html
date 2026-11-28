@@ -61,7 +61,16 @@
         --space-3: 1.5rem;
         --space-4: 2rem;
         --tap-size: 2.75rem;
-        --radius: 10px;
+        --radius: 16px;
+        --radius-pill: 999px;
+        --radius-sheet: 28px;
+        --bar-height: 3.5rem;
+        --year-heading-height: 3rem;
+        --semester-heading-height: 2.5rem;
+        --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.16);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         --font-body: Inter, system-ui, sans-serif;
         --font-display: "Anton SC", Impact, sans-serif;
       }
@@ -97,7 +106,7 @@
       }
       html {
         color-scheme: light;
-        scroll-padding-top: 7rem;
+        scroll-padding-top: var(--bar-height);
       }
       @media (prefers-reduced-motion: no-preference) {
         html {
@@ -156,24 +165,14 @@
         margin: 0 auto;
         padding: 0 var(--space-2);
       }
-      .site-header {
-        border-bottom: 1px solid var(--border);
-      }
-      .page-header {
+      .site-header .page-header {
         display: grid;
         gap: var(--space-2);
         padding-top: var(--space-3);
-        padding-bottom: var(--space-3);
+        padding-bottom: var(--space-2);
       }
       .page-header h1 {
         color: var(--brand);
-      }
-      .page-heading {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: var(--space-2);
       }
       .eyebrow {
         margin-bottom: 0.25rem;
@@ -183,136 +182,165 @@
         text-transform: uppercase;
         color: var(--text-muted);
       }
-      .program-switch {
-        display: flex;
-        gap: 0.25rem;
-        padding: 0.25rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 999px;
+      .icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
-      .program-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        min-height: 2.25rem;
-        padding: 0 0.8rem;
-        border: 0;
-        border-radius: 999px;
-        background: none;
-        color: var(--text-muted);
-        font-size: 0.875rem;
-        font-weight: 600;
-        text-decoration: none;
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
         white-space: nowrap;
-        transition:
-          background 0.15s ease,
-          color 0.15s ease;
-      }
-      .program-chip:hover:not(:disabled):not([aria-current="page"]) {
-        background: var(--surface-raised);
-        color: var(--text);
-      }
-      .program-chip[aria-current="page"] {
-        background: var(--brand);
-        color: var(--on-accent);
-      }
-      .program-chip:disabled {
-        cursor: not-allowed;
-        opacity: 0.75;
-      }
-      .program-code {
-        font-family: var(--font-display);
-        font-weight: 400;
-        font-size: 1rem;
-        letter-spacing: 0.06em;
-      }
-      .program-name {
-        display: none;
-      }
-      .program-soon {
-        padding: 0.1rem 0.4rem;
-        border-radius: 999px;
-        background: var(--surface-raised);
-        font-size: 0.625rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-muted);
       }
       .toolbar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        align-items: center;
         gap: var(--space-1);
       }
+      .search-field {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+      }
+      .search-field > .icon {
+        position: absolute;
+        left: var(--space-2);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
       input[type="search"] {
-        grid-column: 1/-1;
+        width: 100%;
         min-height: var(--tap-size);
-        padding: 0 var(--space-2);
+        padding: 0 var(--tap-size) 0 3rem;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: var(--radius-pill);
       }
       input[type="search"]::placeholder {
         color: var(--text-muted);
       }
+      input[type="search"]::-webkit-search-cancel-button {
+        appearance: none;
+      }
+      .search-clear {
+        position: absolute;
+        right: 0.25rem;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        background: var(--surface-raised);
+        border: 0;
+        border-radius: 50%;
+        color: var(--text-muted);
+      }
+      .icon-button {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: var(--tap-size);
+        height: var(--tap-size);
+        padding: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        transition:
+          background 0.2s var(--ease-out),
+          border-color 0.2s var(--ease-out);
+      }
+      .button-group {
+        display: flex;
+        flex: none;
+        align-items: center;
+        height: var(--tap-size);
+        padding: 0 0.125rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+      }
+      .button-group .icon-button {
+        width: 2.25rem;
+        height: 2.25rem;
+        background: none;
+        border: 0;
+      }
       .button {
-        min-height: var(--tap-size);
+        min-height: 2rem;
         padding: 0 var(--space-2);
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: var(--radius-pill);
+        font-size: 0.875rem;
         font-weight: 500;
         transition:
-          background 0.15s ease,
-          border-color 0.15s ease;
+          background 0.2s var(--ease-out),
+          border-color 0.2s var(--ease-out);
       }
       .button:hover,
-      .grade-button:hover {
+      .grade-button:hover,
+      .icon-button:hover {
         background: var(--surface-raised);
         border-color: var(--text-muted);
       }
-      #theme-toggle {
-        grid-column: 1 / -1;
+      .button-group .icon-button:hover {
+        background: var(--surface-raised);
       }
-      .button[aria-pressed="true"] {
+      .icon-button[aria-pressed="true"] {
         background: var(--surface-raised);
         border-color: var(--text-muted);
       }
       .year-bar {
         position: sticky;
         top: 0;
-        z-index: 2;
-        background: var(--background);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        height: var(--bar-height);
+        background: color-mix(in srgb, var(--background) 82%, transparent);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
         border-bottom: 1px solid var(--border);
       }
       .year-bar .page {
-        display: grid;
-        gap: var(--space-1);
-        padding-top: var(--space-1);
-        padding-bottom: var(--space-1);
+        display: flex;
+        justify-content: center;
       }
       .year-links {
         display: flex;
-        gap: var(--space-1);
-        overflow-x: auto;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        background: var(--surface-raised);
+        border-radius: var(--radius-pill);
       }
       .year-links a {
         display: inline-flex;
         align-items: center;
-        min-height: var(--tap-size);
+        justify-content: center;
+        min-width: 3.5rem;
+        min-height: 2.5rem;
         padding: 0 var(--space-2);
+        border-radius: var(--radius-pill);
         color: var(--year-color);
-        font-weight: 500;
+        font-weight: 600;
         text-decoration: none;
-      }
-      .year-links a:hover {
-        text-decoration: underline;
+        transition:
+          background 0.2s var(--ease-out),
+          color 0.2s var(--ease-out);
       }
       .year-links a[aria-current="true"] {
-        font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 0.35em;
+        background: var(--year-color);
+        color: var(--on-accent);
       }
       [data-year-index="1"] {
         --year-color: var(--year-1);
@@ -335,31 +363,93 @@
       [data-semester-index="3"] {
         --semester-color: var(--semester-3);
       }
-      .progress {
+      .program-switch {
+        position: fixed;
+        left: 50%;
+        bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+        z-index: 4;
         display: flex;
-        align-items: center;
-        gap: var(--space-1);
-        font-size: 0.875rem;
-        color: var(--text-muted);
+        gap: 0.25rem;
+        padding: 0.25rem;
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        box-shadow: var(--shadow-floating);
+        transform: translateX(-50%);
       }
-      .progress progress {
-        flex: 1;
-        height: 0.5rem;
-        accent-color: var(--accent);
+      .program-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 3.5rem;
+        min-height: 2.5rem;
+        padding: 0 var(--space-2);
+        border-radius: var(--radius-pill);
+        color: var(--text-muted);
+        text-decoration: none;
+        transition:
+          background 0.2s var(--ease-out),
+          color 0.2s var(--ease-out);
+      }
+      .program-chip:hover:not([aria-current="page"]) {
+        background: var(--surface-raised);
+        color: var(--text);
+      }
+      .program-chip[aria-current="page"] {
+        background: var(--brand);
+        color: var(--on-accent);
+      }
+      .program-code {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        letter-spacing: 0.06em;
+      }
+      .icon-button,
+      .button,
+      .grade-button,
+      .program-chip,
+      .search-clear {
+        transition:
+          background 0.2s var(--ease-out),
+          border-color 0.2s var(--ease-out),
+          color 0.2s var(--ease-out),
+          transform 0.35s var(--ease-spring);
+      }
+      .icon-button:active,
+      .button:active,
+      .grade-button:active,
+      .program-chip:active,
+      .search-clear:active {
+        transform: scale(0.94);
       }
       .year {
-        padding-top: var(--space-4);
+        margin-top: var(--space-4);
       }
       .year > h2 {
-        padding-bottom: var(--space-1);
+        position: sticky;
+        top: var(--bar-height);
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        height: var(--year-heading-height);
+        font-size: 1.563rem;
         color: var(--year-color);
+        background: var(--background);
         border-bottom: 1px solid var(--border);
       }
       .semester {
         margin-top: var(--space-3);
       }
       .semester-header {
-        padding: var(--space-1) 0;
+        position: sticky;
+        top: calc(var(--bar-height) + var(--year-heading-height));
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        height: var(--semester-heading-height);
+        background: var(--background);
       }
       .semester-header h3 {
         color: var(--semester-color);
@@ -399,6 +489,7 @@
       }
       tbody tr {
         cursor: pointer;
+        transition: background 0.2s var(--ease-out);
       }
       tbody tr:hover {
         background: var(--surface);
@@ -465,7 +556,7 @@
         min-height: var(--tap-size);
         background: none;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: var(--radius-pill);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -501,29 +592,82 @@
         background: var(--surface);
         color: var(--text);
         border: 1px solid var(--border);
-        border-radius: var(--radius) var(--radius) 0 0;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        --sheet-hidden-transform: translateY(100%);
+        opacity: 0;
+        transform: var(--sheet-hidden-transform);
+        transition:
+          opacity 0.3s var(--ease-out),
+          transform 0.5s var(--ease-out),
+          overlay 0.5s allow-discrete,
+          display 0.5s allow-discrete;
+      }
+      dialog[open] {
+        opacity: 1;
+        transform: none;
+      }
+      @starting-style {
+        dialog[open] {
+          opacity: 0;
+          transform: var(--sheet-hidden-transform);
+        }
       }
       dialog::backdrop {
         background: rgb(0 0 0/0.5);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition:
+          opacity 0.35s var(--ease-out),
+          overlay 0.35s allow-discrete,
+          display 0.35s allow-discrete;
+      }
+      dialog[open]::backdrop {
+        opacity: 1;
+      }
+      @starting-style {
+        dialog[open]::backdrop {
+          opacity: 0;
+        }
       }
       .dialog-body {
         display: grid;
         gap: var(--space-3);
-        padding: var(--space-3) var(--space-2);
+        padding: var(--space-3) var(--space-2)
+          calc(var(--space-3) + env(safe-area-inset-bottom));
       }
       .dialog-header {
         display: flex;
         justify-content: space-between;
-        align-items: start;
+        align-items: flex-start;
         gap: var(--space-2);
+      }
+      .dialog-title {
+        color: var(--text-muted);
+      }
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1);
+      }
+      .chip {
+        padding: 0.25rem 0.75rem;
+        background: var(--surface-raised);
+        border-radius: var(--radius-pill);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        min-height: 2rem;
+        margin-bottom: var(--space-1);
       }
       fieldset {
         border: 0;
         padding: 0;
-      }
-      legend {
-        padding: 0;
-        margin-bottom: var(--space-1);
       }
       .grade-grid {
         display: grid;
@@ -544,6 +688,14 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         cursor: pointer;
+        transition:
+          background 0.2s var(--ease-out),
+          border-color 0.2s var(--ease-out),
+          color 0.2s var(--ease-out),
+          transform 0.35s var(--ease-spring);
+      }
+      .grade-option:active span {
+        transform: scale(0.94);
       }
       .grade-option strong {
         color: var(--band);
@@ -644,7 +796,9 @@
         gap: var(--space-1) var(--space-3);
         margin-top: var(--space-4);
         padding-top: var(--space-3);
-        padding-bottom: var(--space-4);
+        padding-bottom: calc(
+          var(--bar-height) + var(--space-4) + env(safe-area-inset-bottom)
+        );
         border-top: 1px solid var(--border);
         color: var(--text-muted);
         font-size: 0.875rem;
@@ -661,41 +815,118 @@
       }
       #toast {
         position: fixed;
-        bottom: var(--space-3);
+        bottom: calc(
+          var(--bar-height) + var(--space-4) + env(safe-area-inset-bottom)
+        );
         left: 50%;
         transform: translateX(-50%);
         z-index: 10;
+        transition:
+          opacity 0.3s var(--ease-out),
+          transform 0.45s var(--ease-spring);
         padding: 0.75rem var(--space-2);
         background: var(--surface-raised);
         border: 1px solid var(--border);
         border-radius: var(--radius);
       }
-      @media (min-width: 40rem) {
-        html {
-          scroll-padding-top: 5rem;
+      @starting-style {
+        #toast {
+          opacity: 0;
+          transform: translate(-50%, 1rem) scale(0.96);
         }
+      }
+      .back-to-top {
+        position: fixed;
+        right: var(--space-2);
+        bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        padding: 0;
+        background: linear-gradient(
+          145deg,
+          color-mix(in srgb, var(--surface) 55%, transparent),
+          color-mix(in srgb, var(--surface) 15%, transparent)
+        );
+        border: 0;
+        border-radius: 50%;
+        color: var(--text);
+        box-shadow:
+          inset 0 1px 1px rgb(245 245 245 / 0.5),
+          inset 0 -1px 1px rgb(0 0 0 / 0.12),
+          inset 0 0 12px rgb(245 245 245 / 0.1),
+          var(--shadow-floating);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(6px) url(#liquid-glass) saturate(180%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(1rem) scale(0.8);
+        transition:
+          opacity 0.35s var(--ease-out),
+          transform 0.5s var(--ease-spring),
+          visibility 0s linear 0.5s;
+      }
+      .back-to-top::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1px;
+        border-radius: inherit;
+        background: conic-gradient(
+          from 200deg,
+          rgb(245 245 245 / 0.85),
+          transparent 25%,
+          transparent 55%,
+          rgb(245 245 245 / 0.45) 78%,
+          transparent
+        );
+        -webkit-mask:
+          linear-gradient(var(--text) 0 0) content-box,
+          linear-gradient(var(--text) 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(var(--text) 0 0) content-box exclude,
+          linear-gradient(var(--text) 0 0);
+        pointer-events: none;
+      }
+      .back-to-top[data-visible="true"] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        transition-delay: 0s;
+      }
+      .back-to-top[data-visible="true"]:hover {
+        transform: scale(1.08);
+      }
+      .back-to-top[data-visible="true"]:active {
+        transform: scale(0.94);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          transition-delay: 0s !important;
+        }
+      }
+      @media (min-width: 40rem) {
         h1 {
           font-size: 3.052rem;
         }
-        .page-header {
+        .site-header .page-header {
+          grid-template-columns: 1fr auto;
+          align-items: end;
           padding-top: var(--space-4);
         }
-        .program-name {
-          display: inline;
-        }
-        .toolbar {
-          display: flex;
-        }
-        input[type="search"] {
-          flex: 1;
-        }
-        .year-bar .page {
-          grid-auto-flow: column;
-          align-items: center;
-          justify-content: space-between;
-        }
-        .progress {
-          min-width: 16rem;
+        .search-field {
+          flex: none;
+          width: 18rem;
         }
         table {
           font-size: 1rem;
@@ -718,61 +949,86 @@
           padding: 0.75rem var(--space-1);
         }
         dialog {
-          width: min(28rem, 100%);
-          height: 100dvh;
+          --sheet-hidden-transform: translateX(calc(100% + 1rem));
+          width: min(28rem, calc(100% - 1rem));
+          height: calc(100dvh - 1rem);
           max-height: none;
-          margin: 0 0 0 auto;
-          border-radius: 0;
+          margin: 0.5rem 0.5rem 0.5rem auto;
+          border-radius: var(--radius-sheet);
         }
       }
     </style>
   </head>
   <body>
-    <header class="site-header"
-      ><div class="page page-header">
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow" id="program-eyebrow"></p>
-            <h1 id="program-title"></h1>
-          </div>
-          <nav
-            class="program-switch"
-            id="program-switch"
-            aria-label="Choose a curriculum"></nav>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6" /><path d="M9 17h6" /></symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="9" cy="9" r="1.5" /><path d="m21 15-4.5-4.5L5 21" /></symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></symbol>
+      <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2748%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27x%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%28128%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%28255%2C0%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27y%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.3%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%270.7%27%20stop-color%3D%27rgb%280%2C128%2C0%29%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27rgb%280%2C255%2C0%29%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27rgb%280%2C0%2C0%29%27%2F%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27url%28%23x%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20fill%3D%27url%28%23y%29%27%20style%3D%27mix-blend-mode%3Ascreen%27%2F%3E%3C%2Fsvg%3E" x="0" y="0" width="48" height="48" preserveAspectRatio="none" result="refractionMap" />
+        <feDisplacementMap in="SourceGraphic" in2="refractionMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <header class="site-header">
+      <div class="page page-header">
+        <div>
+          <p class="eyebrow" id="program-eyebrow"></p>
+          <h1 id="program-title"></h1>
         </div>
         <div class="toolbar">
-          <input
-            type="search"
-            id="search"
-            placeholder="Search by course code or title"
-            aria-label="Search courses" />
-          <button type="button" class="button" id="export-text"
-            >Export text</button
-          >
-          <button type="button" class="button" id="export-image"
-            >Export image</button
-          >
+          <div class="search-field">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search" /></svg>
+            <input
+              type="search"
+              id="search"
+              placeholder="Search code or title"
+              aria-label="Search courses"
+              autocomplete="off" />
+            <button
+              type="button"
+              class="search-clear"
+              id="search-clear"
+              aria-label="Clear search"
+              hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+            </button>
+          </div>
+          <div class="button-group">
+            <button
+              type="button"
+              class="icon-button"
+              id="export-text"
+              aria-label="Export as text"
+              title="Export as text">
+              <svg class="icon" aria-hidden="true"><use href="#icon-file-text" /></svg>
+            </button>
+            <button
+              type="button"
+              class="icon-button"
+              id="export-image"
+              aria-label="Export as image"
+              title="Export as image">
+              <svg class="icon" aria-hidden="true"><use href="#icon-image" /></svg>
+            </button>
+          </div>
           <button
             type="button"
-            class="button"
+            class="icon-button"
             id="theme-toggle"
+            aria-label="Dark mode"
             aria-pressed="false"
-            >Dark mode</button
-          >
+            title="Dark mode">
+            <svg class="icon" aria-hidden="true"><use href="#icon-moon" /></svg>
+          </button>
         </div>
-      </div></header
-    >
+      </div>
+    </header>
     <div class="year-bar">
       <nav class="page" aria-label="Jump to year">
         <div class="year-links" id="year-links"></div>
-        <div class="progress"
-          ><progress
-            id="progress"
-            value="0"
-            max="1"
-            aria-label="Courses graded"></progress
-          ><span id="progress-text"></span
-        ></div>
       </nav>
     </div>
     <main class="page" id="curriculum"></main>
@@ -785,26 +1041,37 @@
       ></noscript
     >
     <footer class="page"></footer>
+    <nav class="program-switch" id="program-switch" aria-label="Choose a curriculum"></nav>
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+    </button>
     <dialog id="course-dialog" aria-labelledby="dialog-code">
       <div class="dialog-body">
         <div class="dialog-header">
-          <div><h2 id="dialog-code"></h2><p id="dialog-title"></p></div>
-          <form method="dialog"><button class="button">Close</button></form>
+          <div>
+            <h2 id="dialog-code"></h2>
+            <p class="dialog-title" id="dialog-title"></p>
+          </div>
+          <form method="dialog">
+            <button class="icon-button" aria-label="Close">
+              <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+            </button>
+          </form>
         </div>
-        <p class="muted" id="dialog-facts"></p>
-        <fieldset
-          ><legend>Grade</legend
-          ><div class="grade-grid" id="grade-options"></div
-        ></fieldset>
-        <div>
-          <button type="button" class="button" id="clear-grade"
-            >Clear grade</button
-          >
-          <p class="muted" id="grade-status" role="status"></p>
-        </div>
+        <div class="chip-row" id="dialog-chips"></div>
         <section>
-          <h3>Prerequisite map</h3>
-          <p class="muted" id="relation-note"></p>
+          <div class="section-header">
+            <h3>Grade</h3>
+            <button type="button" class="button" id="clear-grade">Clear</button>
+          </div>
+          <fieldset>
+            <legend class="visually-hidden">Grade</legend>
+            <div class="grade-grid" id="grade-options"></div>
+          </fieldset>
+          <p class="visually-hidden" id="grade-status" role="status"></p>
+        </section>
+        <section id="relations-section">
+          <div class="section-header"><h3>Prerequisites</h3></div>
           <div id="dialog-relations"></div>
         </section>
       </div>
@@ -1156,6 +1423,8 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       const YEAR_COLOR_COUNT = 4;
       const SEMESTER_COLOR_COUNT = 3;
       const HIGHLIGHT_DURATION_MS = 3000;
+      const SCROLL_KEY_PREFIX = "curriculum_scroll_";
+      const SCROLL_SAVE_DELAY_MS = 150;
       const TOAST_DURATION_MS = 2500;
       const YEAR_OBSERVER_MARGIN = "-20% 0px -70% 0px";
       const IMAGE_WIDTH = 720;
@@ -1187,21 +1456,22 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       const searchInput = document.querySelector("#search");
       const emptyMessage = document.querySelector("#empty-message");
       const yearLinks = document.querySelector("#year-links");
-      const progressBar = document.querySelector("#progress");
-      const progressText = document.querySelector("#progress-text");
+      const searchClearButton = document.querySelector("#search-clear");
+      const backToTopButton = document.querySelector("#back-to-top");
       const toastElement = document.querySelector("#toast");
       const dialog = document.querySelector("#course-dialog");
       const dialogCode = document.querySelector("#dialog-code");
       const dialogTitle = document.querySelector("#dialog-title");
-      const dialogFacts = document.querySelector("#dialog-facts");
+      const dialogChips = document.querySelector("#dialog-chips");
       const dialogRelations = document.querySelector("#dialog-relations");
-      const relationNote = document.querySelector("#relation-note");
+      const relationsSection = document.querySelector("#relations-section");
       const gradeOptions = document.querySelector("#grade-options");
       const gradeStatus = document.querySelector("#grade-status");
       const themeToggle = document.querySelector("#theme-toggle");
       let gradesByCode = {};
       let activeCourse = null;
       let toastTimer = null;
+      let scrollSaveTimer = null;
 
       initializeApplication();
 
@@ -1211,6 +1481,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
             "Curriculum data did not load. Keep the data folder next to index.html, or open the file built into dist.";
           return;
         }
+        history.scrollRestoration = "manual";
         initializeTheme();
         bindEvents();
         window.addEventListener("hashchange", handleRouteChange);
@@ -1232,6 +1503,29 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         } catch (error) {
           console.error(`Failed to write localStorage key=${key}: ${error.message}`);
         }
+      }
+
+      function createScrollKey(slug) {
+        return `${SCROLL_KEY_PREFIX}${slug}`;
+      }
+
+      function saveScrollPosition() {
+        if (!currentProgram) return;
+        if (searchInput.value.trim() !== "") return;
+        writeStoredValue(
+          createScrollKey(currentProgram.slug),
+          String(Math.round(window.scrollY)),
+        );
+      }
+
+      function scheduleScrollSave() {
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(saveScrollPosition, SCROLL_SAVE_DELAY_MS);
+      }
+
+      function restoreScrollPosition(slug) {
+        const savedPosition = Number(readStoredValue(createScrollKey(slug)));
+        window.scrollTo(0, Number.isFinite(savedPosition) ? savedPosition : 0);
       }
 
       function findStartingProgramSlug() {
@@ -1275,6 +1569,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       }
 
       function loadProgram(slug) {
+        saveScrollPosition();
         currentProgram = { ...SITE, ...PROGRAMS[slug], slug };
         writeStoredValue(LAST_PROGRAM_KEY, slug);
         curriculum = buildCurriculum(currentProgram.years);
@@ -1289,7 +1584,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         dialog.close();
         searchInput.value = "";
         renderProgram();
-        window.scrollTo(0, 0);
+        restoreScrollPosition(slug);
       }
 
       function buildCurriculum(years) {
@@ -1340,7 +1635,6 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         const link = event.target.closest("a[data-year-id]");
         if (!link) return;
         event.preventDefault();
-        updateAddress(link.getAttribute("href"));
         scrollToYear(link.dataset.yearId);
       }
 
@@ -1378,11 +1672,11 @@ window.CURRICULUM_PROGRAMS.mechanical = {
           className: "program-chip",
           href: `#/${slug}`,
           title: program.name,
+          ariaLabel: program.name,
           ariaCurrent: slug === currentProgram.slug ? "page" : null,
         };
         return createElement("a", properties, [
           createElement("span", { className: "program-code", textContent: program.code }),
-          createElement("span", { className: "program-name", textContent: program.label }),
         ]);
       }
 
@@ -1392,6 +1686,11 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         themeToggle.addEventListener("click", toggleTheme);
         new ResizeObserver(drawChainEdges).observe(dialogRelations);
         searchInput.addEventListener("input", filterCourses);
+        searchClearButton.addEventListener("click", handleSearchClear);
+        backToTopButton.addEventListener("click", scrollToTop);
+        observeHeaderVisibility();
+        window.addEventListener("scroll", scheduleScrollSave, { passive: true });
+        window.addEventListener("pagehide", saveScrollPosition);
         gradeOptions.addEventListener("change", (event) =>
           updateGrade(activeCourse.code, event.target.value),
         );
@@ -1620,10 +1919,6 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         document
           .querySelectorAll("tr[data-course-code]")
           .forEach(updateGradeButton);
-        const gradedCount = countGradedCourses();
-        progressBar.max = allCourses.length;
-        progressBar.value = gradedCount;
-        progressText.textContent = `${gradedCount} of ${allCourses.length} graded`;
       }
 
       function updateGradeButton(row) {
@@ -1733,12 +2028,27 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         activeCourse = course;
         dialogCode.textContent = course.code;
         dialogTitle.textContent = course.title;
-        dialogFacts.textContent = `${course.yearTitle}, ${course.semesterTitle}. ${course.lectureHours} lecture hours, ${course.laboratoryHours} laboratory hours, ${course.units} units.`;
+        dialogChips.replaceChildren(
+          ...createCourseFacts(course).map((text) =>
+            createElement("span", { className: "chip", textContent: text }),
+          ),
+        );
         gradeStatus.textContent = "";
         syncGradeOptions();
         renderRelations(course);
         dialog.showModal();
         drawChainEdges();
+      }
+
+      function createCourseFacts(course) {
+        const facts = [
+          `${course.yearTitle} · ${course.semesterTitle}`,
+          `${course.units} units`,
+        ];
+        if (course.lectureHours > 0) facts.push(`${course.lectureHours} lec`);
+        if (course.laboratoryHours > 0) facts.push(`${course.laboratoryHours} lab`);
+        if (course.requirement) facts.push(describeRequirement(course.requirement));
+        return facts;
       }
 
       function createGradeOption({ value, label }) {
@@ -1767,8 +2077,8 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       function renderRelations(course) {
         const graph = buildRelationGraph(course);
         const hasRelations = graph.edges.length > 0;
-        relationNote.textContent = describeRelations(course, hasRelations);
         chainEdges = graph.edges;
+        relationsSection.hidden = !hasRelations;
         dialogRelations.replaceChildren(
           ...(hasRelations ? [createChainGraph(graph.levels)] : []),
         );
@@ -1868,15 +2178,6 @@ window.CURRICULUM_PROGRAMS.mechanical = {
               isFocused: fromCode === currentCode || toCode === currentCode,
             })),
         );
-      }
-
-      function describeRelations(course, hasRelations) {
-        const requirement = course.requirement
-          ? `${describeRequirement(course.requirement)}. `
-          : "";
-        if (!hasRelations)
-          return `${requirement}No course in this curriculum is linked to ${course.code}.`;
-        return `${requirement}Each line joins a course to the course it unlocks. Courses above come first. Select one to find it in the list.`;
       }
 
       function createChainGraph(levels) {
@@ -1985,8 +2286,26 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         );
       }
 
+      function scrollToTop() {
+        window.scrollTo({ top: 0 });
+      }
+
+      function observeHeaderVisibility() {
+        const headerObserver = new IntersectionObserver(([entry]) => {
+          backToTopButton.dataset.visible = String(!entry.isIntersecting);
+        });
+        headerObserver.observe(document.querySelector(".site-header"));
+      }
+
+      function handleSearchClear() {
+        searchInput.value = "";
+        filterCourses();
+        searchInput.focus();
+      }
+
       function filterCourses() {
         const query = searchInput.value.trim().toLowerCase();
+        searchClearButton.hidden = query === "";
         document.querySelectorAll("tr[data-course-code]").forEach((row) => {
           row.hidden = !matchesQuery(row, query);
         });
