@@ -6,6 +6,14 @@
     <meta name="color-scheme" content="light" />
     <meta name="description" content="" />
     <title>Curriculum</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("curriculum_theme") === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <link
       rel="preload"
       href="inter-latin-variable.woff2"
@@ -56,6 +64,32 @@
         --radius: 10px;
         --font-body: Inter, system-ui, sans-serif;
         --font-display: "Anton SC", Impact, sans-serif;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --background: #121212;
+        --surface: #1b1b1b;
+        --surface-raised: #262626;
+        --border: #333333;
+        --text: #f5f5f5;
+        --text-muted: #a0a0a0;
+        --accent: #6aa9ff;
+        --on-accent: #121212;
+        --brand: #dbe7f5;
+        --requires-color: #6aa9ff;
+        --unlocks-color: #fb923c;
+        --year-1: #2dd4bf;
+        --year-2: #a78bfa;
+        --year-3: #f472b6;
+        --year-4: #fb923c;
+        --semester-1: #38bdf8;
+        --semester-2: #a3e635;
+        --semester-3: #facc15;
+        --grade-excellent: #4ade80;
+        --grade-good: #a3e635;
+        --grade-average: #facc15;
+        --grade-passing: #fb923c;
+        --grade-failed: #f87171;
       }
       * {
         box-sizing: border-box;
@@ -238,6 +272,13 @@
         background: var(--surface-raised);
         border-color: var(--text-muted);
       }
+      #theme-toggle {
+        grid-column: 1 / -1;
+      }
+      .button[aria-pressed="true"] {
+        background: var(--surface-raised);
+        border-color: var(--text-muted);
+      }
       .year-bar {
         position: sticky;
         top: 0;
@@ -332,14 +373,14 @@
         font-size: 0.875rem;
       }
       th {
-        padding: var(--space-1) 0.25rem;
+        padding: var(--space-1) 0.5rem;
         text-align: left;
         font-weight: 500;
         color: var(--text-muted);
         border-bottom: 1px solid var(--border);
       }
       td {
-        padding: 0.75rem 0.25rem;
+        padding: 1rem 0.5rem;
         vertical-align: top;
         border-bottom: 1px solid var(--border);
       }
@@ -375,9 +416,22 @@
         display: none;
       }
       .numeric {
-        text-align: right;
+        min-width: 3.25rem;
+        text-align: center;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
+      }
+      .code-column {
+        display: none;
+      }
+      .code-inline {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+        color: var(--text);
       }
       .course-code {
         font-weight: 600;
@@ -512,32 +566,42 @@
         color: inherit;
       }
       .chain {
+        position: relative;
         display: grid;
-        list-style: none;
-        padding: 0;
+        gap: var(--space-4);
         margin-top: var(--space-2);
       }
+      .chain-edges {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .chain-edge {
+        fill: none;
+        stroke: var(--text-muted);
+        stroke-width: 1.5;
+        opacity: 0.45;
+      }
+      .chain-edge[data-focus] {
+        stroke: var(--accent);
+        stroke-width: 2;
+        opacity: 1;
+      }
       .chain-level {
-        position: relative;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: var(--space-1);
-        padding-bottom: var(--space-3);
-      }
-      .chain-level:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        width: 2px;
-        height: var(--space-3);
-        background: var(--border);
       }
       .chain-chip {
         display: grid;
         gap: 0.125rem;
-        width: 9rem;
+        position: relative;
+        z-index: 1;
+        width: 7.5rem;
         padding: var(--space-1);
         background: var(--surface-raised);
         border: 1px solid var(--border);
@@ -549,10 +613,12 @@
         border-color: var(--text-muted);
       }
       .chain-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
         overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
         font-size: 0.75rem;
+        line-height: 1.3;
         color: var(--text-muted);
       }
       .chain-grade {
@@ -634,16 +700,22 @@
         table {
           font-size: 1rem;
         }
-        .grade-column {
+        .grade-column,
+        .code-column {
           display: table-cell;
+        }
+        .code-inline {
+          display: none;
+        }
+        .numeric {
+          min-width: 0;
+          text-align: right;
         }
         .course-notes {
           font-size: 0.875rem;
         }
-        td,
-        th {
-          padding-left: var(--space-1);
-          padding-right: var(--space-1);
+        td {
+          padding: 0.75rem var(--space-1);
         }
         dialog {
           width: min(28rem, 100%);
@@ -679,6 +751,13 @@
           >
           <button type="button" class="button" id="export-image"
             >Export image</button
+          >
+          <button
+            type="button"
+            class="button"
+            id="theme-toggle"
+            aria-pressed="false"
+            >Dark mode</button
           >
         </div>
       </div></header
@@ -731,33 +810,321 @@
       </div>
     </dialog>
     <p id="toast" role="status" hidden></p>
+    <script>
+window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
+window.CURRICULUM_PROGRAMS.civil = {
+  code: "CE",
+  label: "Civil Engineering",
+  name: "Bachelor of Science in Civil Engineering",
+  shortName: "BSCE",
+  storageKey: "bsce_grades_v1",
+  years: [
+    { "title": "1st Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"DRAW 111","title":"Engineering Drawing and Plans","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"CE 111","title":"Civil Engineering Orientation","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 110","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":0,"laboratoryHours":6,"units":2},
+        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 105","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] }
+    ] },
+    { "title": "2nd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
+        {"code":"MECH 211","title":"Statics of Rigid Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122","PHYS 121"],"requirement":"MATH 122, PHYS 121"},
+        {"code":"SURV 211","title":"Fundamentals of Surveying","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
+        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"MNGT 211","title":"Engineering Management","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"2nd year standing"},
+        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
+        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
+        {"code":"MECH 222","title":"Dynamics of Rigid Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211"],"requirement":"MECH 211"},
+        {"code":"CE 221","title":"Mechanics of Deformable Bodies","lectureHours":4,"laboratoryHours":0,"units":4,"prerequisites":["CHEM LEC 111","MECH 211"],"requirement":"CHEM LEC 111 / MECH 211"},
+        {"code":"CE 223","title":"Construction Materials and Testing","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["CE 221"],"requirement":"CO-REQ CE 221"},
+        {"code":"CE 222","title":"Geology for Engineers","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"GE 108","title":"Science, Technology and Society","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 109","title":"Readings in Philippine History","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] }
+    ] },
+    { "title": "3rd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"},
+        {"code":"CE 311","title":"Structural Theory","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 221"],"requirement":"CE 221"},
+        {"code":"CE 312","title":"Highway and Railroad Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["SURV 211"],"requirement":"SURV 211"},
+        {"code":"CE 313","title":"Engineering Utilities 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
+        {"code":"CE 314","title":"Engineering Utilities 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
+        {"code":"CE 315","title":"Numerical Solutions to CE Problems","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
+        {"code":"GEE 108","title":"Environmental Science","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"CE 322","title":"Building System Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
+        {"code":"CE 323","title":"CE Laws, Ethics and Standards","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"},
+        {"code":"CE 324","title":"Hydrology","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"},
+        {"code":"CE 325","title":"Hydraulics","lectureHours":4,"laboratoryHours":3,"units":5,"requirement":"3rd year standing"},
+        {"code":"CE 326","title":"Principles of Steel Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["CE 311"],"requirement":"CE 311"},
+        {"code":"CE 327","title":"Principles of Reinforced / Pre-stressed Concrete","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 311"],"requirement":"CE 311"}
+      ] },
+      { "title": "Summer", "courses": [
+        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":2,"laboratoryHours":3,"units":3,"requirement":"3rd year standing"}
+      ] }
+    ] },
+    { "title": "4th Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"CE 411","title":"Geotechnical Engineering – Soil Mechanics","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 221"],"requirement":"CE 221"},
+        {"code":"CE 412","title":"Principles of Transportation Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["CE 312"],"requirement":"CE 312"},
+        {"code":"CE 413","title":"CE Project 1 with Fieldtrip","lectureHours":1,"laboratoryHours":3,"units":2,"requirement":"4th year standing"},
+        {"code":"CE 414","title":"Quantity Surveying","lectureHours":1,"laboratoryHours":3,"units":2,"prerequisites":["CE 322"],"requirement":"CE 322"},
+        {"code":"PC 411","title":"Specialization 1 – Reinforced Concrete Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
+        {"code":"PC 412","title":"Specialization 2 – Design of Steel Structures","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"CE 421","title":"CE Project 2","lectureHours":1,"laboratoryHours":3,"units":2,"requirement":"4th year standing"},
+        {"code":"CE 422","title":"Construction Methods & Project Management","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
+        {"code":"PC 421","title":"Specialization 3 – Pre-stressed Concrete Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
+        {"code":"PC 422","title":"Specialization 4 – Foundation & Retaining Wall Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
+        {"code":"PC 423","title":"Specialization 5 – Earthquake Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["CE 311"],"requirement":"CE 311"}
+      ] }
+    ] }
+  ],
+};
+</script>
+    <script>
+window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
+window.CURRICULUM_PROGRAMS.electrical = {
+  code: "EE",
+  label: "Electrical Engineering",
+  name: "Bachelor of Science in Electrical Engineering",
+  shortName: "BSEE",
+  storageKey: "bsee_grades_v1",
+  years: [
+    { "title": "1st Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEE 102","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":1,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":1,"laboratoryHours":2,"units":4,"prerequisites":["MATH 122"],"requirement":"CO-REQ MATH 122"},
+        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":0,"laboratoryHours":3,"units":3},
+        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEE 103","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["NSTP 101"],"requirement":"NSTP 101"}
+      ] }
+    ] },
+    { "title": "2nd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
+        {"code":"MECH 211E","title":"Engineering Mechanics (Statics of Rigid Bodies and Dynamics)","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
+        {"code":"THERMO 211E","title":"Basic Thermodynamics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
+        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"EE 211","title":"Electrical Circuits 1","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
+        {"code":"EE 212","title":"Environmental Science and Engineering","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"MATH 225","title":"Advanced Mathematics for EE","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
+        {"code":"EE 221","title":"Electrical Circuits 2","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 211"],"requirement":"EE 211"},
+        {"code":"EE 222","title":"Electronic Circuits: Device and Analysis","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 211"],"requirement":"EE 211"},
+        {"code":"EE 223","title":"Electromagnetics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 213","PHYS 121"],"requirement":"MATH 213, PHYS 121"},
+        {"code":"GE 108","title":"Science, Technology and Society / Agham, Teknolohiya at Lipunan","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 109","title":"Readings in Philippine History / Mga Babasahin Hinggil sa Kasaysayan ng Pilipinas","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] }
+    ] },
+    { "title": "3rd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MECH 313E","title":"Fundamentals of Deformable Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211E"],"requirement":"MECH 211E"},
+        {"code":"EE 311","title":"Electrical Machines 1 (DC Machineries)","lectureHours":2,"laboratoryHours":6,"units":4,"prerequisites":["EE 221","EE 223"],"requirement":"EE 221, EE 223"},
+        {"code":"EE 312","title":"Industrial Electronics","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 222"],"requirement":"EE 222"},
+        {"code":"EE 313","title":"Logic Circuit and Switching Theory","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["EE 222"],"requirement":"EE 222"},
+        {"code":"EE 314","title":"Fundamentals of Electronic Communication","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["EE 222"],"requirement":"EE 222"},
+        {"code":"EE 315","title":"Numerical Methods and Analysis","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MATH 225"],"requirement":"MATH 225"},
+        {"code":"EE 316","title":"Research Methods","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["MATH 224"],"requirement":"MATH 224"},
+        {"code":"ME 315E","title":"Fluid Mechanics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
+        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 224"],"requirement":"MATH 224"},
+        {"code":"GEE 106","title":"Philippine Popular Culture","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"EE 321","title":"Electrical Machines 2 (AC Machineries)","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 311"],"requirement":"EE 311"},
+        {"code":"EE 322","title":"Electrical Apparatus and Devices","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 221"],"requirement":"EE 221"},
+        {"code":"EE 323","title":"Microprocessor Systems","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["EE 313"],"requirement":"EE 313"},
+        {"code":"EE 324","title":"Feedback Control Systems","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 225","EE 222"],"requirement":"MATH 225, EE 222"},
+        {"code":"EE 325","title":"EE Laws, Codes and Professional Ethics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["GE 107"],"requirement":"GE 107"},
+        {"code":"EE 326","title":"Research Project or Capstone Design Project","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 316"],"requirement":"EE 316"},
+        {"code":"ME 321E","title":"Materials Science and Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["CHEM LEC 111","MECH 313E"],"requirement":"CHEM LEC 111, MECH 313E"},
+        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"}
+      ] },
+      { "title": "Summer", "courses": [
+        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":3,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"}
+      ] }
+    ] },
+    { "title": "4th Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"EE 411","title":"Electrical System and Illumination Engineering Design","lectureHours":2,"laboratoryHours":6,"units":5,"prerequisites":["EE 321"],"requirement":"EE 321"},
+        {"code":"EE 412","title":"Instrumentation and Control","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 324"],"requirement":"EE 324"},
+        {"code":"EE 413","title":"Electrical Standards and Practices","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 325"],"requirement":"EE 325"},
+        {"code":"EE 414","title":"Management of Engineering Projects","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ECON 211"],"requirement":"ECON 211"},
+        {"code":"EE ELECT 1","title":"Electrical Engineering Course 1","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"EE 421","title":"Power System Analysis","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 413"],"requirement":"EE 413"},
+        {"code":"EE 422","title":"Fundamentals of Power Plant Engineering Design","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 421"],"requirement":"CO-REQ EE 421"},
+        {"code":"EE 423","title":"Distribution Systems and Substation Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 421"],"requirement":"CO-REQ EE 421"},
+        {"code":"EE 424","title":"Seminar/Colloquium/Plant Visit","lectureHours":0,"laboratoryHours":3,"units":1,"requirement":"4th year standing"},
+        {"code":"BOSH 101","title":"Basic Occupational Safety and Health","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"EE ELECT 2","title":"Electrical Engineering Course 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["EE ELECT 1"],"requirement":"EE ELECT 1"}
+      ] }
+    ] }
+  ],
+};
+</script>
+    <script>
+window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
+window.CURRICULUM_PROGRAMS.mechanical = {
+  code: "ME",
+  label: "Mechanical Engineering",
+  name: "Bachelor of Science in Mechanical Engineering",
+  shortName: "BSME",
+  storageKey: "bsme_grades_v1",
+  years: [
+    { "title": "1st Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"DRAW 111","title":"Engineering Drawing and Plans","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"ME 111","title":"Mechanical Engineering Orientation","lectureHours":1,"laboratoryHours":0,"units":1},
+        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEE 102","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
+        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":0,"laboratoryHours":3,"units":1},
+        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GEE 103","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
+        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["NSTP 101"],"requirement":"NSTP 101"}
+      ] }
+    ] },
+    { "title": "2nd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
+        {"code":"MECH 211","title":"Statics of Rigid Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
+        {"code":"ME TECH 211","title":"Workshop Theory and Practice","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"2nd year standing, DRAW 111"},
+        {"code":"THERMO 211","title":"Thermodynamics 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
+        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
+        {"code":"EE 201","title":"Basic Electrical Engineering","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
+        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
+        {"code":"MATH 225","title":"Advanced Mathematics for ME","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
+        {"code":"MECH 222","title":"Dynamics of Rigid Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211"],"requirement":"MECH 211"},
+        {"code":"ME TECH 222","title":"Machine Shop Theory","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME TECH 211"],"requirement":"ME TECH 211"},
+        {"code":"ME MNGT 221","title":"Engineering Management","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"2nd year standing"},
+        {"code":"THERMO 222","title":"Thermodynamics 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["THERMO 211"],"requirement":"THERMO 211"},
+        {"code":"EE 202","title":"Basic Electronics","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 201","MATH 225"],"requirement":"EE 201, MATH 225"},
+        {"code":"GE 108","title":"Science, Technology and Society / Agham, Teknolohiya at Lipunan","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"GE 109","title":"Readings in Philippine History / Mga Babasahin Hinggil sa Kasaysayan ng Pilipinas","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
+      ] }
+    ] },
+    { "title": "3rd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"MECH 313","title":"Mechanics of Deformable Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MECH 222"],"requirement":"MECH 222"},
+        {"code":"COMP 312","title":"Computer Applications for ME","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["CAD 211","COMP 121"],"requirement":"CAD 211, COMP 121"},
+        {"code":"ME 312","title":"Machine Elements","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MECH 222"],"requirement":"MECH 222"},
+        {"code":"ME 313","title":"Vibration Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 225"],"requirement":"MATH 225"},
+        {"code":"ME 314","title":"Heat Transfer","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["THERMO 222"],"requirement":"THERMO 222"},
+        {"code":"ME 315","title":"Fluid Mechanics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["THERMO 211","MECH 222"],"requirement":"THERMO 211, MECH 222"},
+        {"code":"EE 301","title":"DC and AC Machinery","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 202"],"requirement":"EE 202"},
+        {"code":"GEE 108","title":"Environmental Science","lectureHours":3,"laboratoryHours":0,"units":3},
+        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"ME 321","title":"Materials Science & Engineering for ME","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MECH 313","CHEM LEC 111"],"requirement":"MECH 313, CHEM LEC 111"},
+        {"code":"ME 322","title":"Refrigeration Systems","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 314","ME 315"],"requirement":"ME 314, ME 315"},
+        {"code":"ME 323","title":"Fluid Machineries","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 315"],"requirement":"ME 315"},
+        {"code":"ME 324","title":"Combustion Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME 314","CHEM LEC 111"],"requirement":"ME 314, CHEM LEC 111"},
+        {"code":"ME 326","title":"Mechanical Engineering Laboratory 1","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["ME 324"],"requirement":"3rd year standing, ME 324"},
+        {"code":"ME ELECT 321","title":"Mechanical Engineering Elective 1 (Energy Engineering & Management)","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME 314","ECON 211"],"requirement":"ME 314, ECON 211"},
+        {"code":"RES 321","title":"Methods of Research","lectureHours":1,"laboratoryHours":0,"units":1,"prerequisites":["ECON 211","MATH 224"],"requirement":"ECON 211, MATH 224"},
+        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"},
+        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3}
+      ] },
+      { "title": "Summer", "courses": [
+        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":0,"laboratoryHours":3,"units":1,"requirement":"3rd year standing"}
+      ] }
+    ] },
+    { "title": "4th Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code":"ME 411","title":"Air-Conditioning and Ventilation Systems","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 322"],"requirement":"ME 322"},
+        {"code":"ME 412","title":"Control Engineering","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 301"],"requirement":"EE 301"},
+        {"code":"ME 413","title":"Machine Design 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 312","ME 321"],"requirement":"ME 312, ME 321"},
+        {"code":"ME 414","title":"Mechanical Engineering Laboratory 2","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME 326","ME 323"],"requirement":"ME 326, ME 323"},
+        {"code":"ME 415","title":"ME Project Study 1","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["RES 321","TECHNO 101"],"requirement":"RES 321, TECHNO 101, 4th year standing"},
+        {"code":"ME 416","title":"Power Plant Design with Renewable Energy","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["ME 324","ME 323"],"requirement":"ME 324, ME 323"},
+        {"code":"ME ELECT 412","title":"Mechanical Engineering Elective 2 (Heating, Ventilating, Air-Conditioning & Refrigeration)","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME ELECT 321","ME 322"],"requirement":"ME ELECT 321, ME 322"}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code":"BOSH 101","title":"Basic Occupational Safety and Health","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["OJT"],"requirement":"MNGT 211, OJT"},
+        {"code":"ME 421","title":"Manufacturing & Industrial Processes with Plant Visits","lectureHours":1,"laboratoryHours":0,"units":1,"requirement":"4th year standing"},
+        {"code":"ME 422","title":"ME Laws, Ethics, Contracts, Codes & Standards","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["GE 107"],"requirement":"4th year standing, GE 107"},
+        {"code":"ME 424","title":"Machine Design 2","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["ME 413"],"requirement":"ME 413"},
+        {"code":"ME 425","title":"Mechanical Engineering Laboratory 3","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME 414","ME 416"],"requirement":"ME 414, ME 416"},
+        {"code":"ME 426","title":"ME Project Study 2","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["ME 415"],"requirement":"ME 415"},
+        {"code":"ME 427","title":"Industrial Plant Engineering","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["ME 411","ME 416"],"requirement":"ME 411, ME 416"}
+      ] }
+    ] }
+  ],
+};
+</script>
     <script type="module">
-      const PROGRAM = {
-        name: "Bachelor of Science in Civil Engineering",
-        shortName: "BSCE",
-        storageKey: "bsce_grades_v1",
-        corequisitePrefix: "CO-REQ ",
+      const SITE = {
         developer: {
           handle: "@drnx64",
           url: "https://t.me/drnx64",
         },
-        // Switcher in the header. For a new curriculum: set href to its page/repo URL
-        // and ready to true. Until then it renders as a disabled "soon" chip.
-        programs: [
-          { code: "CE", name: "Civil Engineering", current: true },
-          {
-            code: "EE",
-            name: "Electrical Engineering",
-            href: "ee.html",
-            ready: true,
-          },
-          {
-            code: "ME",
-            name: "Mechanical Engineering",
-            href: "me.html",
-            ready: true,
-          },
-        ],
         gradeScale: [
           { value: "1.00", label: "Excellent" },
           { value: "1.25", label: "Excellent" },
@@ -776,562 +1143,16 @@
           { upTo: 2.25, band: "average" },
           { upTo: 3, band: "passing" },
         ],
-        years: [
-          {
-            title: "1st Year",
-            semesters: [
-              {
-                title: "1st Semester",
-                courses: [
-                  {
-                    code: "MATH 111",
-                    title: "Differential Calculus",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "CHEM LEC 111",
-                    title: "Chemistry for Engineers (Lecture)",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "CHEM LAB 111",
-                    title: "Chemistry for Engineers (Laboratory)",
-                    lectureHours: 0,
-                    laboratoryHours: 3,
-                    units: 1,
-                  },
-                  {
-                    code: "DRAW 111",
-                    title: "Engineering Drawing and Plans",
-                    lectureHours: 0,
-                    laboratoryHours: 3,
-                    units: 1,
-                  },
-                  {
-                    code: "CE 111",
-                    title: "Civil Engineering Orientation",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                  {
-                    code: "GE 101",
-                    title: "Understanding the Self / Pag-unawa sa Sarili",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 102",
-                    title: "The Contemporary World / Ang Kasalukuyang Daigdig",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 110",
-                    title: "Gender and Society",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "PE 109",
-                    title: "PATHFIT 1",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                  {
-                    code: "NSTP 101",
-                    title: "ROTC / CWTS / LTS",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                ],
-              },
-              {
-                title: "2nd Semester",
-                courses: [
-                  {
-                    code: "MATH 122",
-                    title: "Integral Calculus",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["MATH 111"],
-                    requirement: "MATH 111",
-                  },
-                  {
-                    code: "PHYS 121",
-                    title: "Physics for Engineers",
-                    lectureHours: 3,
-                    laboratoryHours: 3,
-                    units: 4,
-                    prerequisites: ["MATH 111"],
-                    requirement: "MATH 111",
-                  },
-                  {
-                    code: "COMP 121",
-                    title: "Computer Fundamentals and Programming",
-                    lectureHours: 0,
-                    laboratoryHours: 6,
-                    units: 2,
-                  },
-                  {
-                    code: "GE 103",
-                    title: "Arts Appreciation / Pagpapahalaga sa Sining",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 104",
-                    title:
-                      "Mathematics in the Modern World / Matematika sa Makabagong Daigdig",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 105",
-                    title: "Living in the IT Era",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "PE 110",
-                    title: "PATHFIT 2",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                  {
-                    code: "NSTP 102",
-                    title: "ROTC / CWTS / LTS",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            title: "2nd Year",
-            semesters: [
-              {
-                title: "1st Semester",
-                courses: [
-                  {
-                    code: "MATH 213",
-                    title: "Differential Equations",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["MATH 122"],
-                    requirement: "MATH 122",
-                  },
-                  {
-                    code: "MECH 211",
-                    title: "Statics of Rigid Bodies",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["MATH 122", "PHYS 121"],
-                    requirement: "MATH 122, PHYS 121",
-                  },
-                  {
-                    code: "SURV 211",
-                    title: "Fundamentals of Surveying",
-                    lectureHours: 3,
-                    laboratoryHours: 3,
-                    units: 4,
-                    prerequisites: ["DRAW 111"],
-                    requirement: "DRAW 111",
-                  },
-                  {
-                    code: "ECON 211",
-                    title: "Engineering Economics",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "MNGT 211",
-                    title: "Engineering Management",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                    requirement: "2nd year standing",
-                  },
-                  {
-                    code: "CAD 211",
-                    title: "Computer-Aided Drafting",
-                    lectureHours: 0,
-                    laboratoryHours: 3,
-                    units: 1,
-                    prerequisites: ["DRAW 111"],
-                    requirement: "DRAW 111",
-                  },
-                  {
-                    code: "GE 106",
-                    title: "Purposive Communication / Malayuning Komunikasyon",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 107",
-                    title: "Ethics / Etika",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "PE 111",
-                    title: "PATHFIT 3",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                ],
-              },
-              {
-                title: "2nd Semester",
-                courses: [
-                  {
-                    code: "MATH 224",
-                    title: "Engineering Data Analysis",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["MATH 122"],
-                    requirement: "MATH 122",
-                  },
-                  {
-                    code: "MECH 222",
-                    title: "Dynamics of Rigid Bodies",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                    prerequisites: ["MECH 211"],
-                    requirement: "MECH 211",
-                  },
-                  {
-                    code: "CE 221",
-                    title: "Mechanics of Deformable Bodies",
-                    lectureHours: 4,
-                    laboratoryHours: 0,
-                    units: 4,
-                    prerequisites: ["CHEM LEC 111", "MECH 211"],
-                    requirement: "CHEM LEC 111 / MECH 211",
-                  },
-                  {
-                    code: "CE 223",
-                    title: "Construction Materials and Testing",
-                    lectureHours: 2,
-                    laboratoryHours: 3,
-                    units: 3,
-                    prerequisites: ["CE 221"],
-                    requirement: "CO-REQ CE 221",
-                  },
-                  {
-                    code: "CE 222",
-                    title: "Geology for Engineers",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                  {
-                    code: "GE 108",
-                    title: "Science, Technology and Society",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GE 109",
-                    title: "Readings in Philippine History",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "GEM 101",
-                    title: "Life and Works of Rizal",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                  {
-                    code: "PE 112",
-                    title: "PATHFIT 4",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            title: "3rd Year",
-            semesters: [
-              {
-                title: "1st Semester",
-                courses: [
-                  {
-                    code: "TECHNO 101",
-                    title: "Technopreneurship 101",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "3rd year standing",
-                  },
-                  {
-                    code: "CE 311",
-                    title: "Structural Theory",
-                    lectureHours: 3,
-                    laboratoryHours: 3,
-                    units: 4,
-                    prerequisites: ["CE 221"],
-                    requirement: "CE 221",
-                  },
-                  {
-                    code: "CE 312",
-                    title: "Highway and Railroad Engineering",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["SURV 211"],
-                    requirement: "SURV 211",
-                  },
-                  {
-                    code: "CE 313",
-                    title: "Engineering Utilities 1",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["PHYS 121"],
-                    requirement: "PHYS 121",
-                  },
-                  {
-                    code: "CE 314",
-                    title: "Engineering Utilities 2",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["PHYS 121"],
-                    requirement: "PHYS 121",
-                  },
-                  {
-                    code: "CE 315",
-                    title: "Numerical Solutions to CE Problems",
-                    lectureHours: 2,
-                    laboratoryHours: 3,
-                    units: 3,
-                    prerequisites: ["MATH 213"],
-                    requirement: "MATH 213",
-                  },
-                  {
-                    code: "GEE 108",
-                    title: "Environmental Science",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                  },
-                ],
-              },
-              {
-                title: "2nd Semester",
-                courses: [
-                  {
-                    code: "CE 322",
-                    title: "Building System Design",
-                    lectureHours: 2,
-                    laboratoryHours: 3,
-                    units: 3,
-                    prerequisites: ["DRAW 111"],
-                    requirement: "DRAW 111",
-                  },
-                  {
-                    code: "CE 323",
-                    title: "CE Laws, Ethics and Standards",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                    requirement: "3rd year standing",
-                  },
-                  {
-                    code: "CE 324",
-                    title: "Hydrology",
-                    lectureHours: 2,
-                    laboratoryHours: 0,
-                    units: 2,
-                    requirement: "3rd year standing",
-                  },
-                  {
-                    code: "CE 325",
-                    title: "Hydraulics",
-                    lectureHours: 4,
-                    laboratoryHours: 3,
-                    units: 5,
-                    requirement: "3rd year standing",
-                  },
-                  {
-                    code: "CE 326",
-                    title: "Principles of Steel Design",
-                    lectureHours: 2,
-                    laboratoryHours: 3,
-                    units: 3,
-                    prerequisites: ["CE 311"],
-                    requirement: "CE 311",
-                  },
-                  {
-                    code: "CE 327",
-                    title: "Principles of Reinforced / Pre-stressed Concrete",
-                    lectureHours: 3,
-                    laboratoryHours: 3,
-                    units: 4,
-                    prerequisites: ["CE 311"],
-                    requirement: "CE 311",
-                  },
-                ],
-              },
-              {
-                title: "Summer",
-                courses: [
-                  {
-                    code: "OJT",
-                    title: "On-the-Job Training (240 hrs)",
-                    lectureHours: 2,
-                    laboratoryHours: 3,
-                    units: 3,
-                    requirement: "3rd year standing",
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            title: "4th Year",
-            semesters: [
-              {
-                title: "1st Semester",
-                courses: [
-                  {
-                    code: "CE 411",
-                    title: "Geotechnical Engineering – Soil Mechanics",
-                    lectureHours: 3,
-                    laboratoryHours: 3,
-                    units: 4,
-                    prerequisites: ["CE 221"],
-                    requirement: "CE 221",
-                  },
-                  {
-                    code: "CE 412",
-                    title: "Principles of Transportation Engineering",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["CE 312"],
-                    requirement: "CE 312",
-                  },
-                  {
-                    code: "CE 413",
-                    title: "CE Project 1 with Fieldtrip",
-                    lectureHours: 1,
-                    laboratoryHours: 3,
-                    units: 2,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "CE 414",
-                    title: "Quantity Surveying",
-                    lectureHours: 1,
-                    laboratoryHours: 3,
-                    units: 2,
-                    prerequisites: ["CE 322"],
-                    requirement: "CE 322",
-                  },
-                  {
-                    code: "PC 411",
-                    title: "Specialization 1 – Reinforced Concrete Design",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "PC 412",
-                    title: "Specialization 2 – Design of Steel Structures",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "4th year standing",
-                  },
-                ],
-              },
-              {
-                title: "2nd Semester",
-                courses: [
-                  {
-                    code: "CE 421",
-                    title: "CE Project 2",
-                    lectureHours: 1,
-                    laboratoryHours: 3,
-                    units: 2,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "CE 422",
-                    title: "Construction Methods & Project Management",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "PC 421",
-                    title: "Specialization 3 – Pre-stressed Concrete Design",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "PC 422",
-                    title:
-                      "Specialization 4 – Foundation & Retaining Wall Design",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    requirement: "4th year standing",
-                  },
-                  {
-                    code: "PC 423",
-                    title: "Specialization 5 – Earthquake Engineering",
-                    lectureHours: 3,
-                    laboratoryHours: 0,
-                    units: 3,
-                    prerequisites: ["CE 311"],
-                    requirement: "CE 311",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
       };
 
+      const PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
+
       const FAILED_BAND = "failed";
+      const COREQUISITE_PATTERN = /^co-req[.:]?\s*/i;
+      const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+      const MIN_EDGE_CURVE = 16;
+      const LAST_PROGRAM_KEY = "curriculum_last_program";
+      const THEME_KEY = "curriculum_theme";
       const YEAR_COLOR_COUNT = 4;
       const SEMESTER_COLOR_COUNT = 3;
       const HIGHLIGHT_DURATION_MS = 3000;
@@ -1346,7 +1167,7 @@
       const TEXT_CODE_COLUMN_WIDTH = 16;
       const TEXT_TITLE_COLUMN_WIDTH = 56;
       const TABLE_COLUMNS = [
-        { title: "Code" },
+        { title: "Code", className: "code-column" },
         { title: "Course" },
         { title: "Lec", className: "numeric hours" },
         { title: "Lab", className: "numeric hours" },
@@ -1354,22 +1175,13 @@
         { title: "Grade", className: "numeric grade-column" },
       ];
 
-      const CURRICULUM = PROGRAM.years.map((year) => ({
-        title: year.title,
-        semesters: year.semesters.map((semester) => ({
-          title: semester.title,
-          courses: semester.courses.map((course) =>
-            createCourse(course, year.title, semester.title),
-          ),
-        })),
-      }));
-      const COURSES = CURRICULUM.flatMap((year) =>
-        year.semesters.flatMap((semester) => semester.courses),
-      );
-      const COURSES_BY_CODE = new Map(
-        COURSES.map((course) => [course.code, course]),
-      );
-      const DEPENDENT_CODES_BY_CODE = groupDependentCodes(COURSES);
+      let currentProgram = null;
+      let curriculum = [];
+      let allCourses = [];
+      let coursesByCode = new Map();
+      let dependentCodesByCode = new Map();
+      let yearObserver = null;
+      let chainEdges = [];
 
       const curriculumElement = document.querySelector("#curriculum");
       const searchInput = document.querySelector("#search");
@@ -1386,42 +1198,174 @@
       const relationNote = document.querySelector("#relation-note");
       const gradeOptions = document.querySelector("#grade-options");
       const gradeStatus = document.querySelector("#grade-status");
-      let gradesByCode = loadGrades();
+      const themeToggle = document.querySelector("#theme-toggle");
+      let gradesByCode = {};
       let activeCourse = null;
       let toastTimer = null;
 
       initializeApplication();
 
       function initializeApplication() {
-        applyProgramText();
-        curriculumElement.replaceChildren(...CURRICULUM.map(createYearSection));
-        yearLinks.replaceChildren(...CURRICULUM.map(createYearLink));
-        gradeOptions.replaceChildren(
-          ...PROGRAM.gradeScale.map(createGradeOption),
-        );
-        refreshGradeDisplays();
+        if (Object.keys(PROGRAMS).length === 0) {
+          curriculumElement.textContent =
+            "Curriculum data did not load. Keep the data folder next to index.html, or open the file built into dist.";
+          return;
+        }
+        initializeTheme();
         bindEvents();
+        window.addEventListener("hashchange", handleRouteChange);
+        handleRouteChange();
+      }
+
+      function readStoredValue(key) {
+        try {
+          return localStorage.getItem(key) ?? "";
+        } catch (error) {
+          console.error(`Failed to read localStorage key=${key}: ${error.message}`);
+          return "";
+        }
+      }
+
+      function writeStoredValue(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (error) {
+          console.error(`Failed to write localStorage key=${key}: ${error.message}`);
+        }
+      }
+
+      function findStartingProgramSlug() {
+        const lastSlug = readStoredValue(LAST_PROGRAM_KEY);
+        return Object.hasOwn(PROGRAMS, lastSlug)
+          ? lastSlug
+          : Object.keys(PROGRAMS)[0];
+      }
+
+      function initializeTheme() {
+        themeToggle.ariaPressed = String(
+          document.documentElement.dataset.theme === "dark",
+        );
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const nextTheme = isDark ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        themeToggle.ariaPressed = String(nextTheme === "dark");
+        writeStoredValue(THEME_KEY, nextTheme);
+      }
+
+      function parseRoute() {
+        const [slug = "", sectionId = ""] = location.hash
+          .replace(/^#\/?/, "")
+          .split("/");
+        return { slug, sectionId };
+      }
+
+      function handleRouteChange() {
+        const { slug, sectionId } = parseRoute();
+        if (!Object.hasOwn(PROGRAMS, slug)) {
+          const startingSlug = findStartingProgramSlug();
+          updateAddress(`#/${startingSlug}`);
+          loadProgram(startingSlug);
+          return;
+        }
+        if (currentProgram?.slug !== slug) loadProgram(slug);
+        if (sectionId) scrollToYear(sectionId);
+      }
+
+      function loadProgram(slug) {
+        currentProgram = { ...SITE, ...PROGRAMS[slug], slug };
+        writeStoredValue(LAST_PROGRAM_KEY, slug);
+        curriculum = buildCurriculum(currentProgram.years);
+        allCourses = curriculum.flatMap((year) =>
+          year.semesters.flatMap((semester) => semester.courses),
+        );
+        coursesByCode = new Map(allCourses.map((course) => [course.code, course]));
+        removeUnknownPrerequisites(allCourses, coursesByCode);
+        dependentCodesByCode = groupDependentCodes(allCourses);
+        gradesByCode = loadGrades();
+        activeCourse = null;
+        dialog.close();
+        searchInput.value = "";
+        renderProgram();
+        window.scrollTo(0, 0);
+      }
+
+      function buildCurriculum(years) {
+        return years.map((year) => ({
+          title: year.title,
+          semesters: year.semesters.map((semester) => ({
+            title: semester.title,
+            courses: semester.courses.map((course) =>
+              createCourse(course, year.title, semester.title),
+            ),
+          })),
+        }));
+      }
+
+      function removeUnknownPrerequisites(courses, knownCourses) {
+        for (const course of courses) {
+          course.prerequisites = course.prerequisites.filter((code) =>
+            knownCourses.has(code),
+          );
+        }
+      }
+
+      function renderProgram() {
+        applyProgramText();
+        curriculumElement.replaceChildren(...curriculum.map(createYearSection));
+        yearLinks.replaceChildren(...curriculum.map(createYearLink));
+        gradeOptions.replaceChildren(
+          ...currentProgram.gradeScale.map(createGradeOption),
+        );
+        emptyMessage.hidden = true;
+        refreshGradeDisplays();
         observeCurrentYear();
       }
 
+      function updateAddress(hash) {
+        try {
+          history.replaceState(null, "", hash);
+        } catch {
+          location.replace(hash);
+        }
+      }
+
+      function scrollToYear(yearId) {
+        document.getElementById(yearId)?.scrollIntoView();
+      }
+
+      function handleYearLinkClick(event) {
+        const link = event.target.closest("a[data-year-id]");
+        if (!link) return;
+        event.preventDefault();
+        updateAddress(link.getAttribute("href"));
+        scrollToYear(link.dataset.yearId);
+      }
+
       function applyProgramText() {
-        const description = `Courses, units and prerequisites for the ${PROGRAM.name}.`;
-        document.title = `${PROGRAM.shortName} Curriculum`;
+        const description = `Courses, units and prerequisites for the ${currentProgram.name}.`;
+        document.title = `${currentProgram.shortName} Curriculum`;
         document.querySelector('meta[name="description"]').content =
           `${description} Includes a grade tracker.`;
         document.querySelector("#program-title").textContent = document.title;
-        document.querySelector("#program-eyebrow").textContent = PROGRAM.name;
+        document.querySelector("#program-eyebrow").textContent = currentProgram.name;
         document
           .querySelector("#program-switch")
-          .replaceChildren(...PROGRAM.programs.map(createProgramChip));
+          .replaceChildren(
+            ...Object.entries(PROGRAMS).map(([slug, program]) =>
+              createProgramChip(slug, program),
+            ),
+          );
         document
           .querySelector("footer")
           .replaceChildren(
             createElement("span", {}, [
               document.createTextNode("best, "),
               createElement("a", {
-                href: PROGRAM.developer.url,
-                textContent: PROGRAM.developer.handle,
+                href: currentProgram.developer.url,
+                textContent: currentProgram.developer.handle,
                 target: "_blank",
                 rel: "noopener",
               }),
@@ -1429,60 +1373,24 @@
           );
       }
 
-      function createProgramChip(program) {
-        const children = [
-          createElement("span", {
-            className: "program-code",
-            textContent: program.code,
-          }),
-          createElement("span", {
-            className: "program-name",
-            textContent: program.name,
-          }),
-        ];
-        if (program.current) {
-          return createElement(
-            "a",
-            {
-              className: "program-chip",
-              href: "#program-title",
-              ariaCurrent: "page",
-              title: program.name,
-            },
-            children,
-          );
-        }
-        if (program.ready && program.href) {
-          return createElement(
-            "a",
-            {
-              className: "program-chip",
-              href: program.href,
-              title: program.name,
-            },
-            children,
-          );
-        }
-        children.push(
-          createElement("span", {
-            className: "program-soon",
-            textContent: "soon",
-          }),
-        );
-        return createElement(
-          "button",
-          {
-            type: "button",
-            className: "program-chip",
-            disabled: true,
-            title: `${program.name} — coming soon`,
-          },
-          children,
-        );
+      function createProgramChip(slug, program) {
+        const properties = {
+          className: "program-chip",
+          href: `#/${slug}`,
+          title: program.name,
+          ariaCurrent: slug === currentProgram.slug ? "page" : null,
+        };
+        return createElement("a", properties, [
+          createElement("span", { className: "program-code", textContent: program.code }),
+          createElement("span", { className: "program-name", textContent: program.label }),
+        ]);
       }
 
       function bindEvents() {
         curriculumElement.addEventListener("click", handleCurriculumClick);
+        yearLinks.addEventListener("click", handleYearLinkClick);
+        themeToggle.addEventListener("click", toggleTheme);
+        new ResizeObserver(drawChainEdges).observe(dialogRelations);
         searchInput.addEventListener("input", filterCourses);
         gradeOptions.addEventListener("change", (event) =>
           updateGrade(activeCourse.code, event.target.value),
@@ -1535,10 +1443,13 @@
 
       function createYearLink(year, yearIndex) {
         const properties = {
-          href: `#${createYearId(year.title)}`,
+          href: `#/${currentProgram.slug}/${createYearId(year.title)}`,
           textContent: year.title.replace(" Year", ""),
           ariaLabel: `Jump to ${year.title}`,
-          dataset: { yearIndex: createYearColorIndex(yearIndex) },
+          dataset: {
+            yearIndex: createYearColorIndex(yearIndex),
+            yearId: createYearId(year.title),
+          },
         };
         return createElement("a", properties);
       }
@@ -1595,10 +1506,14 @@
           },
           [
             createElement("td", {
-              className: "course-code",
+              className: "course-code code-column",
               textContent: course.code,
             }),
             createElement("td", {}, [
+              createElement("span", {
+                className: "code-inline",
+                textContent: course.code,
+              }),
               createElement("button", {
                 type: "button",
                 className: "course-title",
@@ -1662,8 +1577,9 @@
       }
 
       function describeRequirement(requirement) {
-        if (requirement.startsWith(PROGRAM.corequisitePrefix))
-          return `Corequisite ${requirement.slice(PROGRAM.corequisitePrefix.length)}`;
+        const corequisiteMatch = requirement.match(COREQUISITE_PATTERN);
+        if (corequisiteMatch)
+          return `Corequisite ${requirement.slice(corequisiteMatch[0].length)}`;
         return `Requires ${requirement}`;
       }
 
@@ -1671,7 +1587,8 @@
         const totalOf = (readValue) =>
           courses.reduce((total, course) => total + readValue(course), 0);
         return createElement("tr", {}, [
-          createElement("td", { colSpan: 2, textContent: "Total" }),
+          createElement("td", { className: "code-column" }),
+          createElement("td", { textContent: "Total" }),
           createElement("td", {
             className: "numeric hours",
             textContent: totalOf((course) => course.lectureHours),
@@ -1689,14 +1606,14 @@
       }
 
       function findGradeBand(gradeValue) {
-        const matchingBand = PROGRAM.gradeBands.find(
+        const matchingBand = currentProgram.gradeBands.find(
           ({ upTo }) => Number(gradeValue) <= upTo,
         );
         return matchingBand ? matchingBand.band : FAILED_BAND;
       }
 
       function countGradedCourses() {
-        return COURSES.filter((course) => gradesByCode[course.code]).length;
+        return allCourses.filter((course) => gradesByCode[course.code]).length;
       }
 
       function refreshGradeDisplays() {
@@ -1704,9 +1621,9 @@
           .querySelectorAll("tr[data-course-code]")
           .forEach(updateGradeButton);
         const gradedCount = countGradedCourses();
-        progressBar.max = COURSES.length;
+        progressBar.max = allCourses.length;
         progressBar.value = gradedCount;
-        progressText.textContent = `${gradedCount} of ${COURSES.length} graded`;
+        progressText.textContent = `${gradedCount} of ${allCourses.length} graded`;
       }
 
       function updateGradeButton(row) {
@@ -1741,17 +1658,17 @@
       }
 
       function handleStorageChange(event) {
-        if (event.key !== PROGRAM.storageKey) return;
+        if (event.key !== currentProgram.storageKey) return;
         gradesByCode = loadGrades();
         refreshGradeDisplays();
       }
 
       function loadGrades() {
         try {
-          return JSON.parse(localStorage.getItem(PROGRAM.storageKey)) ?? {};
+          return JSON.parse(localStorage.getItem(currentProgram.storageKey)) ?? {};
         } catch (error) {
           console.error(
-            `Failed to load grades from localStorage key=${PROGRAM.storageKey}: ${error.message}`,
+            `Failed to load grades from localStorage key=${currentProgram.storageKey}: ${error.message}`,
           );
           return {};
         }
@@ -1759,10 +1676,10 @@
 
       function saveGrades(grades) {
         try {
-          localStorage.setItem(PROGRAM.storageKey, JSON.stringify(grades));
+          localStorage.setItem(currentProgram.storageKey, JSON.stringify(grades));
         } catch (error) {
           console.error(
-            `Failed to save grades to localStorage key=${PROGRAM.storageKey}: ${error.message}`,
+            `Failed to save grades to localStorage key=${currentProgram.storageKey}: ${error.message}`,
           );
           showToast("Grades could not be saved in this browser.");
         }
@@ -1782,11 +1699,11 @@
       }
 
       function findDependentCodes(code) {
-        return DEPENDENT_CODES_BY_CODE.get(code) ?? [];
+        return dependentCodesByCode.get(code) ?? [];
       }
 
       function findPrerequisiteCodes(code) {
-        return COURSES_BY_CODE.get(code).prerequisites;
+        return coursesByCode.get(code).prerequisites;
       }
 
       function collectRelatedLevels(startCode, findNextCodes) {
@@ -1805,7 +1722,7 @@
 
       function handleCurriculumClick(event) {
         const row = event.target.closest("tr[data-course-code]");
-        if (row) openCourseDialog(COURSES_BY_CODE.get(row.dataset.courseCode));
+        if (row) openCourseDialog(coursesByCode.get(row.dataset.courseCode));
       }
 
       function handleDialogBackdropClick(event) {
@@ -1821,6 +1738,7 @@
         syncGradeOptions();
         renderRelations(course);
         dialog.showModal();
+        drawChainEdges();
       }
 
       function createGradeOption({ value, label }) {
@@ -1847,35 +1765,108 @@
       }
 
       function renderRelations(course) {
-        const prerequisiteLevels = collectRelatedLevels(
-          course.code,
-          findPrerequisiteCodes,
-        ).reverse();
-        const dependentLevels = collectRelatedLevels(
-          course.code,
-          findDependentCodes,
-        );
-        const levels = [
-          ...prerequisiteLevels.map((codes) => ({
-            role: "prerequisite",
-            codes,
-          })),
-          { role: "current", codes: [course.code] },
-          ...dependentLevels.map((codes) => ({ role: "dependent", codes })),
-        ];
-        const hasRelations =
-          prerequisiteLevels.length + dependentLevels.length > 0;
+        const graph = buildRelationGraph(course);
+        const hasRelations = graph.edges.length > 0;
         relationNote.textContent = describeRelations(course, hasRelations);
+        chainEdges = graph.edges;
         dialogRelations.replaceChildren(
-          ...(hasRelations
-            ? [
-                createElement(
-                  "ol",
-                  { className: "chain" },
-                  levels.map(createChainLevel),
-                ),
-              ]
-            : []),
+          ...(hasRelations ? [createChainGraph(graph.levels)] : []),
+        );
+        if (dialog.open) drawChainEdges();
+      }
+
+      function buildRelationGraph(course) {
+        const ancestorCodes = new Set(
+          collectRelatedLevels(course.code, findPrerequisiteCodes).flat(),
+        );
+        const descendantCodes = new Set(
+          collectRelatedLevels(course.code, findDependentCodes).flat(),
+        );
+        const levelByCode = new Map([[course.code, 0]]);
+        const ancestorContext = {
+          levelByCode,
+          findLinkedCodes: findDependentCodes,
+          allowedCodes: new Set([course.code, ...ancestorCodes]),
+          step: -1,
+        };
+        const descendantContext = {
+          levelByCode,
+          findLinkedCodes: findPrerequisiteCodes,
+          allowedCodes: new Set([course.code, ...descendantCodes]),
+          step: 1,
+        };
+        ancestorCodes.forEach((code) => assignLevel(code, ancestorContext));
+        descendantCodes.forEach((code) => assignLevel(code, descendantContext));
+        const roleByCode = new Map([
+          [course.code, "current"],
+          ...[...ancestorCodes].map((code) => [code, "prerequisite"]),
+          ...[...descendantCodes].map((code) => [code, "dependent"]),
+        ]);
+        return {
+          levels: arrangeLevels(levelByCode, roleByCode),
+          edges: collectEdges(roleByCode, course.code),
+        };
+      }
+
+      function assignLevel(code, context) {
+        if (context.levelByCode.has(code)) return context.levelByCode.get(code);
+        context.levelByCode.set(code, 0);
+        const linkedLevels = context
+          .findLinkedCodes(code)
+          .filter((linkedCode) => context.allowedCodes.has(linkedCode))
+          .map((linkedCode) => assignLevel(linkedCode, context));
+        const farthestLevel =
+          context.step > 0
+            ? Math.max(...linkedLevels)
+            : Math.min(...linkedLevels);
+        const level =
+          linkedLevels.length === 0 ? 0 : farthestLevel + context.step;
+        context.levelByCode.set(code, level);
+        return level;
+      }
+
+      function arrangeLevels(levelByCode, roleByCode) {
+        const codesByLevel = new Map();
+        for (const [code, level] of levelByCode) {
+          codesByLevel.set(level, [...(codesByLevel.get(level) ?? []), code]);
+        }
+        const positionByCode = new Map();
+        const sortedLevels = [...codesByLevel.keys()].sort((a, b) => a - b);
+        return sortedLevels.map((level) => {
+          const orderedCodes = orderLevelCodes(
+            codesByLevel.get(level),
+            positionByCode,
+          );
+          orderedCodes.forEach((code, index) =>
+            positionByCode.set(code, (index + 0.5) / orderedCodes.length),
+          );
+          return orderedCodes.map((code) => ({
+            code,
+            role: roleByCode.get(code),
+          }));
+        });
+      }
+
+      function orderLevelCodes(codes, positionByCode) {
+        const averagePosition = (code) => {
+          const positions = findPrerequisiteCodes(code)
+            .filter((prerequisiteCode) => positionByCode.has(prerequisiteCode))
+            .map((prerequisiteCode) => positionByCode.get(prerequisiteCode));
+          if (positions.length === 0) return Number.MAX_SAFE_INTEGER;
+          return positions.reduce((total, value) => total + value, 0) / positions.length;
+        };
+        return [...codes].sort((a, b) => averagePosition(a) - averagePosition(b));
+      }
+
+      function collectEdges(roleByCode, currentCode) {
+        return [...roleByCode.keys()].flatMap((toCode) =>
+          findPrerequisiteCodes(toCode)
+            .filter((fromCode) => roleByCode.has(fromCode))
+            .map((fromCode) => ({
+              fromCode,
+              toCode,
+              isFocused: fromCode === currentCode || toCode === currentCode,
+            })),
         );
       }
 
@@ -1885,14 +1876,24 @@
           : "";
         if (!hasRelations)
           return `${requirement}No course in this curriculum is linked to ${course.code}.`;
-        return `${requirement}Courses above come first. Courses below are unlocked by ${course.code}. Select one to find it in the list.`;
+        return `${requirement}Each line joins a course to the course it unlocks. Courses above come first. Select one to find it in the list.`;
       }
 
-      function createChainLevel({ role, codes }) {
+      function createChainGraph(levels) {
+        const edgeLayer = document.createElementNS(SVG_NAMESPACE, "svg");
+        edgeLayer.setAttribute("class", "chain-edges");
+        edgeLayer.setAttribute("aria-hidden", "true");
+        return createElement("div", { className: "chain" }, [
+          edgeLayer,
+          ...levels.map(createChainLevel),
+        ]);
+      }
+
+      function createChainLevel(entries) {
         return createElement(
-          "li",
+          "div",
           { className: "chain-level" },
-          codes.map((code) => createChainChip(code, role)),
+          entries.map(({ code, role }) => createChainChip(code, role)),
         );
       }
 
@@ -1902,7 +1903,7 @@
           createElement("strong", { textContent: code }),
           createElement("span", {
             className: "chain-title",
-            textContent: COURSES_BY_CODE.get(code).title,
+            textContent: coursesByCode.get(code).title,
           }),
         ];
         if (grade)
@@ -1916,7 +1917,11 @@
         if (role === "current")
           return createElement(
             "div",
-            { className: "chain-chip", dataset: { role } },
+            {
+              className: "chain-chip",
+              title: coursesByCode.get(code).title,
+              dataset: { role, chainCode: code },
+            },
             children,
           );
         return createElement(
@@ -1924,10 +1929,42 @@
           {
             type: "button",
             className: "chain-chip",
-            dataset: { role, locateCode: code },
+            title: coursesByCode.get(code).title,
+            dataset: { role, chainCode: code, locateCode: code },
           },
           children,
         );
+      }
+
+      function drawChainEdges() {
+        const edgeLayer = dialogRelations.querySelector(".chain-edges");
+        if (!edgeLayer) return;
+        const chipByCode = new Map(
+          [...dialogRelations.querySelectorAll("[data-chain-code]")].map(
+            (chip) => [chip.dataset.chainCode, chip],
+          ),
+        );
+        edgeLayer.replaceChildren(
+          ...chainEdges.map((edge) => createEdgePath(edge, chipByCode)),
+        );
+      }
+
+      function createEdgePath({ fromCode, toCode, isFocused }, chipByCode) {
+        const source = chipByCode.get(fromCode);
+        const target = chipByCode.get(toCode);
+        const startX = source.offsetLeft + source.offsetWidth / 2;
+        const startY = source.offsetTop + source.offsetHeight;
+        const endX = target.offsetLeft + target.offsetWidth / 2;
+        const endY = target.offsetTop;
+        const curve = Math.max((endY - startY) / 2, MIN_EDGE_CURVE);
+        const path = document.createElementNS(SVG_NAMESPACE, "path");
+        path.setAttribute("class", "chain-edge");
+        path.setAttribute(
+          "d",
+          `M ${startX} ${startY} C ${startX} ${startY + curve}, ${endX} ${endY - curve}, ${endX} ${endY}`,
+        );
+        if (isFocused) path.setAttribute("data-focus", "");
+        return path;
       }
 
       function handleRelatedCourseClick(event) {
@@ -1969,19 +2006,20 @@
       }
 
       function observeCurrentYear() {
-        const observer = new IntersectionObserver(markCurrentYear, {
+        yearObserver?.disconnect();
+        yearObserver = new IntersectionObserver(markCurrentYear, {
           rootMargin: YEAR_OBSERVER_MARGIN,
         });
         document
           .querySelectorAll(".year")
-          .forEach((section) => observer.observe(section));
+          .forEach((section) => yearObserver.observe(section));
       }
 
       function markCurrentYear(entries) {
         for (const entry of entries.filter((item) => item.isIntersecting)) {
           yearLinks.querySelectorAll("a").forEach((link) => {
             link.ariaCurrent =
-              link.hash === `#${entry.target.id}` ? "true" : null;
+              link.dataset.yearId === entry.target.id ? "true" : null;
           });
         }
       }
@@ -1996,7 +2034,7 @@
       }
 
       function buildReportEntries(grades) {
-        return CURRICULUM.flatMap((year) => [
+        return curriculum.flatMap((year) => [
           { kind: "year", text: year.title },
           ...year.semesters.flatMap((semester) => [
             { kind: "semester", text: semester.title },
@@ -2013,15 +2051,15 @@
         const exportedOn = new Date().toLocaleDateString("en-PH", {
           dateStyle: "long",
         });
-        return `${countGradedCourses()} of ${COURSES.length} courses graded. Exported ${exportedOn}.`;
+        return `${countGradedCourses()} of ${allCourses.length} courses graded. Exported ${exportedOn}.`;
       }
 
       function createReportTitle() {
-        return `${PROGRAM.shortName} Curriculum grade report`;
+        return `${currentProgram.shortName} Curriculum grade report`;
       }
 
       function createReportFilename(extension) {
-        return `${PROGRAM.shortName}_Grades_${new Date().toISOString().split("T")[0]}.${extension}`;
+        return `${currentProgram.shortName}_Grades_${new Date().toISOString().split("T")[0]}.${extension}`;
       }
 
       function downloadFile(filename, blob) {
