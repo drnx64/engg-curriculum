@@ -3,23 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="description" content="Courses, units and prerequisites for the Bachelor of Science in Civil Engineering, with a grade tracker.">
-<title>BSCE Curriculum</title>
+<meta name="color-scheme" content="light">
+<meta name="description" content="">
+<title>Curriculum</title>
 <link rel="preload" href="fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/bebas-neue-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton+SC&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:Inter;src:url(fonts/inter-latin-variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Bebas Neue";src:url(fonts/bebas-neue-latin-400.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{
-  --background:#121212;--surface:#1b1b1b;--surface-raised:#262626;--border:#333;
-  --text:#f5f5f5;--text-muted:#a0a0a0;--accent:#6aa9ff;--on-accent:#121212;
-  --grade-excellent:#4ade80;--grade-good:#a3e635;--grade-average:#facc15;--grade-passing:#fb923c;--grade-failed:#f87171;
-  --space-1:.5rem;--space-2:1rem;--space-3:1.5rem;--space-4:2rem;
-  --radius:6px;--font-body:Inter,system-ui,sans-serif;--font-display:"Bebas Neue",Impact,sans-serif;
+  --background:#f4f6f9;--surface:#fcfcfd;--surface-raised:#e9edf2;--border:#d5dae2;
+  --text:#16181d;--text-muted:#566070;--accent:#1d4ed8;--on-accent:#fff;
+  --brand:#14304f;--requires-color:#1d4ed8;--unlocks-color:#c2410c;
+  --year-1:#0f766e;--year-2:#6d28d9;--year-3:#be185d;--year-4:#9a3412;
+  --semester-1:#0369a1;--semester-2:#4d7c0f;--semester-3:#a16207;
+  --grade-excellent:#15803d;--grade-good:#4d7c0f;--grade-average:#a16207;--grade-passing:#c2410c;--grade-failed:#b91c1c;
+  --space-1:.5rem;--space-2:1rem;--space-3:1.5rem;--space-4:2rem;--tap-size:2.75rem;
+  --radius:10px;--font-body:Inter,system-ui,sans-serif;--font-display:"Anton SC",Impact,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-html{color-scheme:dark;scroll-padding-top:5rem}
+html{color-scheme:light;scroll-padding-top:7rem}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{background:var(--background);color:var(--text);font:1rem/1.6 var(--font-body)}
 body:has(dialog[open]){overflow:hidden}
@@ -27,44 +31,60 @@ body:has(dialog[open]){overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-h1,h2{font-family:var(--font-display);font-weight:400;letter-spacing:.02em;line-height:1}
-h1{font-size:3.052rem}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:.03em;line-height:1.1}
+h1{font-size:1.953rem}
 h2{font-size:1.953rem}
-h3,legend{font-size:1.25rem;font-weight:600}
+h3{font-size:1.25rem}
+legend{font-size:1.25rem;font-weight:600}
 .muted{color:var(--text-muted)}
 .page{max-width:68rem;margin:0 auto;padding:0 var(--space-2)}
-.page-header{padding:var(--space-4) 0 var(--space-3)}
-.page-header p{max-width:40rem;margin-top:var(--space-1)}
-.toolbar{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-top:var(--space-3)}
-input[type=search]{flex:1 1 16rem;min-height:2.75rem;padding:0 var(--space-2);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-.button{min-height:2.75rem;padding:0 var(--space-2);background:none;border:1px solid var(--border);border-radius:var(--radius)}
+.site-header{border-bottom:1px solid var(--border)}
+.page-header h1{color:var(--brand)}
+.page-header{padding-top:var(--space-3);padding-bottom:var(--space-3)}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);margin-top:var(--space-2)}
+input[type=search]{grid-column:1/-1;min-height:var(--tap-size);padding:0 var(--space-2);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.button{min-height:var(--tap-size);padding:0 var(--space-2);background:none;border:1px solid var(--border);border-radius:var(--radius)}
 .button:hover,.grade-button:hover{background:var(--surface-raised)}
 .year-bar{position:sticky;top:0;z-index:2;background:var(--background);border-bottom:1px solid var(--border)}
-.year-bar .page{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:4rem}
-.year-links{display:flex;gap:var(--space-1)}
-.year-links a{padding:var(--space-1);color:var(--text-muted);text-decoration:none;border-radius:var(--radius)}
-.year-links a:hover{color:var(--text)}
-.year-links a[aria-current=true]{color:var(--text);background:var(--surface-raised)}
-.gwa{display:flex;align-items:baseline;gap:var(--space-1)}
-.gwa output{font:1.953rem/1 var(--font-display);letter-spacing:.02em}
+.year-bar .page{display:grid;gap:var(--space-1);padding-top:var(--space-1);padding-bottom:var(--space-1)}
+.year-links{display:flex;gap:var(--space-1);overflow-x:auto}
+.year-links a{display:inline-flex;align-items:center;min-height:var(--tap-size);padding:0 var(--space-2);color:var(--year-color);font-weight:500;text-decoration:none}
+.year-links a:hover{text-decoration:underline}
+.year-links a[aria-current=true]{font-weight:700;text-decoration:underline;text-underline-offset:.35em}
+[data-year-index="1"]{--year-color:var(--year-1)}
+[data-year-index="2"]{--year-color:var(--year-2)}
+[data-year-index="3"]{--year-color:var(--year-3)}
+[data-year-index="4"]{--year-color:var(--year-4)}
+[data-semester-index="1"]{--semester-color:var(--semester-1)}
+[data-semester-index="2"]{--semester-color:var(--semester-2)}
+[data-semester-index="3"]{--semester-color:var(--semester-3)}
+.progress{display:flex;align-items:center;gap:var(--space-1);font-size:.875rem;color:var(--text-muted)}
+.progress progress{flex:1;height:.5rem;accent-color:var(--accent)}
 .year{padding-top:var(--space-4)}
-.year>h2{padding-bottom:var(--space-1);border-bottom:1px solid var(--border)}
+.year>h2{padding-bottom:var(--space-1);color:var(--year-color);border-bottom:1px solid var(--border)}
 .semester{margin-top:var(--space-3)}
-.semester-header{display:flex;justify-content:space-between;align-items:baseline;padding:var(--space-1) 0}
+.semester-header{padding:var(--space-1) 0}
+.semester-header h3{color:var(--semester-color)}
 .table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse}
-th{padding:var(--space-1);text-align:left;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border)}
-td{padding:.75rem var(--space-1);vertical-align:top;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th{padding:var(--space-1) .25rem;text-align:left;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border)}
+td{padding:.75rem .25rem;vertical-align:top;border-bottom:1px solid var(--border)}
+tr[data-link=requires]{background:color-mix(in srgb,var(--requires-color) 6%,transparent)}
+tr[data-link=unlocks]{background:color-mix(in srgb,var(--unlocks-color) 6%,transparent)}
+tr[data-link=both]{background:linear-gradient(90deg,color-mix(in srgb,var(--requires-color) 6%,transparent),color-mix(in srgb,var(--unlocks-color) 6%,transparent))}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--surface)}
 tr.is-highlighted{background:color-mix(in srgb,var(--accent) 18%,transparent);outline:2px solid var(--accent);outline-offset:-2px}
 tfoot td{font-weight:600;border-bottom:0}
+.grade-column{display:none}
 .numeric{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .course-code{font-weight:600;white-space:nowrap}
 .course-title{padding:0;background:none;border:0;text-align:left;font-weight:500}
 .course-title:hover{text-decoration:underline}
-.course-notes{display:flex;flex-wrap:wrap;gap:0 var(--space-2);font-size:.875rem;color:var(--text-muted)}
-.grade-button{min-width:3.5rem;min-height:2.5rem;background:none;border:1px solid var(--border);border-radius:var(--radius);font-weight:600;font-variant-numeric:tabular-nums}
+.course-notes{display:flex;flex-wrap:wrap;gap:0 var(--space-2);font-size:.75rem;color:var(--text-muted)}
+.note-requires{color:var(--requires-color)}
+.note-unlocks{color:var(--unlocks-color)}
+.grade-button{min-width:3.5rem;min-height:var(--tap-size);background:none;border:1px solid var(--border);border-radius:var(--radius);font-weight:600;font-variant-numeric:tabular-nums}
 .grade-button[data-empty]{color:var(--text-muted)}
 [data-band=excellent]{--band:var(--grade-excellent)}
 [data-band=good]{--band:var(--grade-good)}
@@ -72,10 +92,9 @@ tfoot td{font-weight:600;border-bottom:0}
 [data-band=passing]{--band:var(--grade-passing)}
 [data-band=failed]{--band:var(--grade-failed)}
 .grade-button[data-band]{color:var(--band);border-color:var(--band)}
-.gwa output[data-band]{color:var(--band)}
-dialog{width:min(28rem,100%);height:100dvh;max-height:none;margin:0 0 0 auto;padding:0;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border)}
-dialog::backdrop{background:rgb(0 0 0/.6)}
-.dialog-body{display:grid;gap:var(--space-3);padding:var(--space-3)}
+dialog{width:100%;max-width:none;max-height:90dvh;margin:auto 0 0;padding:0;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+.dialog-body{display:grid;gap:var(--space-3);padding:var(--space-3) var(--space-2)}
 .dialog-header{display:flex;justify-content:space-between;align-items:start;gap:var(--space-2)}
 fieldset{border:0;padding:0}
 legend{padding:0;margin-bottom:var(--space-1)}
@@ -88,47 +107,54 @@ legend{padding:0;margin-bottom:var(--space-1)}
 .grade-option input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .grade-option input:checked+span{background:var(--band);border-color:var(--band);color:var(--on-accent)}
 .grade-option input:checked+span strong,.grade-option input:checked+span small{color:inherit}
-.related-section{display:grid;gap:var(--space-1);margin-bottom:var(--space-3)}
-.related-list{display:grid;list-style:none;padding:0}
-.related-button{display:flex;gap:var(--space-2);width:100%;padding:var(--space-1);background:none;border:0;border-bottom:1px solid var(--border);text-align:left}
-.related-button:hover{background:var(--surface-raised)}
-.related-button strong{white-space:nowrap}
-footer{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin-top:var(--space-4);padding:var(--space-3) 0 var(--space-4);border-top:1px solid var(--border);color:var(--text-muted);font-size:.875rem}
+.chain{display:grid;list-style:none;padding:0;margin-top:var(--space-2)}
+.chain-level{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1);padding-bottom:var(--space-3)}
+.chain-level:not(:last-child)::after{content:"";position:absolute;bottom:0;left:50%;width:2px;height:var(--space-3);background:var(--border)}
+.chain-chip{display:grid;gap:.125rem;width:9rem;padding:var(--space-1);background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius);text-align:left;font-size:.875rem}
+button.chain-chip:hover{border-color:var(--text-muted)}
+.chain-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.75rem;color:var(--text-muted)}
+.chain-grade{font-weight:600;color:var(--band)}
+.chain-chip[data-role=current]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chain-chip[data-role=current] .chain-title,.chain-chip[data-role=current] .chain-grade{color:inherit}
+.chain-chip[data-role=dependent]{border-style:dashed}
+footer{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin-top:var(--space-4);padding-top:var(--space-3);padding-bottom:var(--space-4);border-top:1px solid var(--border);color:var(--text-muted);font-size:.875rem}
 footer a{color:var(--text)}
 #toast{position:fixed;bottom:var(--space-3);left:50%;transform:translateX(-50%);z-index:10;padding:.75rem var(--space-2);background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius)}
-@media (max-width:40rem){
-  h1{font-size:1.953rem}
-  .hours,.gwa small{display:none}
-  td,th{padding:.75rem .25rem}
-  dialog{height:auto;max-height:90dvh;margin:auto 0 0;border-radius:16px 16px 0 0}
+@media (min-width:40rem){
+  html{scroll-padding-top:5rem}
+  h1{font-size:3.052rem}
+  .page-header{padding-top:var(--space-4)}
+  .toolbar{display:flex}
+  input[type=search]{flex:1}
+  .year-bar .page{grid-auto-flow:column;align-items:center;justify-content:space-between}
+  .progress{min-width:16rem}
+  table{font-size:1rem}
+  .grade-column{display:table-cell}
+  .course-notes{font-size:.875rem}
+  td,th{padding-left:var(--space-1);padding-right:var(--space-1)}
+  dialog{width:min(28rem,100%);height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:0}
 }
 </style>
 </head>
 <body>
-<header class="page page-header">
-  <h1>BSCE Curriculum</h1>
-  <p class="muted">Courses, units and prerequisites for the Bachelor of Science in Civil Engineering. Select a course to record a grade and see what it requires and unlocks.</p>
-  <div class="toolbar">
+<header class="site-header"><div class="page page-header">
+  <h1 id="program-title"></h1>
+    <div class="toolbar">
     <input type="search" id="search" placeholder="Search by course code or title" aria-label="Search courses">
     <button type="button" class="button" id="export-text">Export text</button>
     <button type="button" class="button" id="export-image">Export image</button>
   </div>
-</header>
+</div></header>
 <div class="year-bar">
   <nav class="page" aria-label="Jump to year">
     <div class="year-links" id="year-links"></div>
-    <p class="gwa" aria-live="polite"><abbr title="General Weighted Average">GWA</abbr><output id="gwa">-</output><small class="muted" id="gwa-detail"></small></p>
+    <div class="progress"><progress id="progress" value="0" max="1" aria-label="Courses graded"></progress><span id="progress-text"></span></div>
   </nav>
 </div>
 <main class="page" id="curriculum"></main>
 <p class="page muted" id="empty-message" hidden>No courses match your search.</p>
 <noscript><p class="page">This page needs JavaScript to list the curriculum.</p></noscript>
-<footer class="page">
-  <span>Version 0.4.0</span>
-  <span>Developed by chqrlzz</span>
-  <a href="https://m.me/chqrlzz" target="_blank" rel="noopener">Messenger</a>
-  <a href="https://t.me/chqrlzz" target="_blank" rel="noopener">Telegram</a>
-</footer>
+<footer class="page"></footer>
 <dialog id="course-dialog" aria-labelledby="dialog-code">
   <div class="dialog-body">
     <div class="dialog-header">
@@ -141,17 +167,136 @@ footer a{color:var(--text)}
       <button type="button" class="button" id="clear-grade">Clear grade</button>
       <p class="muted" id="grade-status" role="status"></p>
     </div>
-    <div id="dialog-relations"></div>
+    <section>
+      <h3>Prerequisite map</h3>
+      <p class="muted" id="relation-note"></p>
+      <div id="dialog-relations"></div>
+    </section>
   </div>
 </dialog>
 <p id="toast" role="status" hidden></p>
 <script type="module">
-const STORAGE_KEY = "bsce_grades_v1";
+const PROGRAM = {
+  name: "Bachelor of Science in Civil Engineering",
+  shortName: "BSCE",
+  version: "0.5.0",
+  storageKey: "bsce_grades_v1",
+  corequisitePrefix: "CO-REQ ",
+  developer: {
+    name: "chqrlzz",
+    links: [
+      { label: "Messenger", url: "https://m.me/chqrlzz" },
+      { label: "Telegram", url: "https://t.me/chqrlzz" },
+    ],
+  },
+  gradeScale: [
+    { value: "1.00", label: "Excellent" }, { value: "1.25", label: "Excellent" },
+    { value: "1.50", label: "Very Good" }, { value: "1.75", label: "Very Good" },
+    { value: "2.00", label: "Good" }, { value: "2.25", label: "Good" },
+    { value: "2.50", label: "Average" }, { value: "2.75", label: "Passing" },
+    { value: "3.00", label: "Passing" }, { value: "5.00", label: "Failed" },
+  ],
+  gradeBands: [
+    { upTo: 1.25, band: "excellent" }, { upTo: 1.75, band: "good" },
+    { upTo: 2.25, band: "average" }, { upTo: 3, band: "passing" },
+  ],
+  years: [
+    { "title": "1st Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code": "MATH 111", "title": "Differential Calculus", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "CHEM LEC 111", "title": "Chemistry for Engineers (Lecture)", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "CHEM LAB 111", "title": "Chemistry for Engineers (Laboratory)", "lectureHours": 0, "laboratoryHours": 3, "units": 1},
+        {"code": "DRAW 111", "title": "Engineering Drawing and Plans", "lectureHours": 0, "laboratoryHours": 3, "units": 1},
+        {"code": "CE 111", "title": "Civil Engineering Orientation", "lectureHours": 2, "laboratoryHours": 0, "units": 2},
+        {"code": "GE 101", "title": "Understanding the Self / Pag-unawa sa Sarili", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 102", "title": "The Contemporary World / Ang Kasalukuyang Daigdig", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 110", "title": "Gender and Society", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "PE 109", "title": "PATHFIT 1", "lectureHours": 2, "laboratoryHours": 0, "units": 2},
+        {"code": "NSTP 101", "title": "ROTC / CWTS / LTS", "lectureHours": 3, "laboratoryHours": 0, "units": 3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code": "MATH 122", "title": "Integral Calculus", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["MATH 111"], "requirement": "MATH 111"},
+        {"code": "PHYS 121", "title": "Physics for Engineers", "lectureHours": 3, "laboratoryHours": 3, "units": 4, "prerequisites": ["MATH 111"], "requirement": "MATH 111"},
+        {"code": "COMP 121", "title": "Computer Fundamentals and Programming", "lectureHours": 0, "laboratoryHours": 6, "units": 2},
+        {"code": "GE 103", "title": "Arts Appreciation / Pagpapahalaga sa Sining", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 104", "title": "Mathematics in the Modern World / Matematika sa Makabagong Daigdig", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 105", "title": "Living in the IT Era", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "PE 110", "title": "PATHFIT 2", "lectureHours": 2, "laboratoryHours": 0, "units": 2},
+        {"code": "NSTP 102", "title": "ROTC / CWTS / LTS", "lectureHours": 3, "laboratoryHours": 0, "units": 3}
+      ] }
+    ] },
+    { "title": "2nd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code": "MATH 213", "title": "Differential Equations", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["MATH 122"], "requirement": "MATH 122"},
+        {"code": "MECH 211", "title": "Statics of Rigid Bodies", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["MATH 122", "PHYS 121"], "requirement": "MATH 122, PHYS 121"},
+        {"code": "SURV 211", "title": "Fundamentals of Surveying", "lectureHours": 3, "laboratoryHours": 3, "units": 4, "prerequisites": ["DRAW 111"], "requirement": "DRAW 111"},
+        {"code": "ECON 211", "title": "Engineering Economics", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "MNGT 211", "title": "Engineering Management", "lectureHours": 2, "laboratoryHours": 0, "units": 2, "requirement": "2nd year standing"},
+        {"code": "CAD 211", "title": "Computer-Aided Drafting", "lectureHours": 0, "laboratoryHours": 3, "units": 1, "prerequisites": ["DRAW 111"], "requirement": "DRAW 111"},
+        {"code": "GE 106", "title": "Purposive Communication / Malayuning Komunikasyon", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 107", "title": "Ethics / Etika", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "PE 111", "title": "PATHFIT 3", "lectureHours": 2, "laboratoryHours": 0, "units": 2}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code": "MATH 224", "title": "Engineering Data Analysis", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["MATH 122"], "requirement": "MATH 122"},
+        {"code": "MECH 222", "title": "Dynamics of Rigid Bodies", "lectureHours": 2, "laboratoryHours": 0, "units": 2, "prerequisites": ["MECH 211"], "requirement": "MECH 211"},
+        {"code": "CE 221", "title": "Mechanics of Deformable Bodies", "lectureHours": 4, "laboratoryHours": 0, "units": 4, "prerequisites": ["CHEM LEC 111", "MECH 211"], "requirement": "CHEM LEC 111 / MECH 211"},
+        {"code": "CE 223", "title": "Construction Materials and Testing", "lectureHours": 2, "laboratoryHours": 3, "units": 3, "prerequisites": ["CE 221"], "requirement": "CO-REQ CE 221"},
+        {"code": "CE 222", "title": "Geology for Engineers", "lectureHours": 2, "laboratoryHours": 0, "units": 2},
+        {"code": "GE 108", "title": "Science, Technology and Society", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GE 109", "title": "Readings in Philippine History", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "GEM 101", "title": "Life and Works of Rizal", "lectureHours": 3, "laboratoryHours": 0, "units": 3},
+        {"code": "PE 112", "title": "PATHFIT 4", "lectureHours": 2, "laboratoryHours": 0, "units": 2}
+      ] }
+    ] },
+    { "title": "3rd Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code": "TECHNO 101", "title": "Technopreneurship 101", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "3rd year standing"},
+        {"code": "CE 311", "title": "Structural Theory", "lectureHours": 3, "laboratoryHours": 3, "units": 4, "prerequisites": ["CE 221"], "requirement": "CE 221"},
+        {"code": "CE 312", "title": "Highway and Railroad Engineering", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["SURV 211"], "requirement": "SURV 211"},
+        {"code": "CE 313", "title": "Engineering Utilities 1", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["PHYS 121"], "requirement": "PHYS 121"},
+        {"code": "CE 314", "title": "Engineering Utilities 2", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["PHYS 121"], "requirement": "PHYS 121"},
+        {"code": "CE 315", "title": "Numerical Solutions to CE Problems", "lectureHours": 2, "laboratoryHours": 3, "units": 3, "prerequisites": ["MATH 213"], "requirement": "MATH 213"},
+        {"code": "GEE 108", "title": "Environmental Science", "lectureHours": 3, "laboratoryHours": 0, "units": 3}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code": "CE 322", "title": "Building System Design", "lectureHours": 2, "laboratoryHours": 3, "units": 3, "prerequisites": ["DRAW 111"], "requirement": "DRAW 111"},
+        {"code": "CE 323", "title": "CE Laws, Ethics and Standards", "lectureHours": 2, "laboratoryHours": 0, "units": 2, "requirement": "3rd year standing"},
+        {"code": "CE 324", "title": "Hydrology", "lectureHours": 2, "laboratoryHours": 0, "units": 2, "requirement": "3rd year standing"},
+        {"code": "CE 325", "title": "Hydraulics", "lectureHours": 4, "laboratoryHours": 3, "units": 5, "requirement": "3rd year standing"},
+        {"code": "CE 326", "title": "Principles of Steel Design", "lectureHours": 2, "laboratoryHours": 3, "units": 3, "prerequisites": ["CE 311"], "requirement": "CE 311"},
+        {"code": "CE 327", "title": "Principles of Reinforced / Pre-stressed Concrete", "lectureHours": 3, "laboratoryHours": 3, "units": 4, "prerequisites": ["CE 311"], "requirement": "CE 311"}
+      ] },
+      { "title": "Summer", "courses": [
+        {"code": "OJT", "title": "On-the-Job Training (240 hrs)", "lectureHours": 2, "laboratoryHours": 3, "units": 3, "requirement": "3rd year standing"}
+      ] }
+    ] },
+    { "title": "4th Year", "semesters": [
+      { "title": "1st Semester", "courses": [
+        {"code": "CE 411", "title": "Geotechnical Engineering – Soil Mechanics", "lectureHours": 3, "laboratoryHours": 3, "units": 4, "prerequisites": ["CE 221"], "requirement": "CE 221"},
+        {"code": "CE 412", "title": "Principles of Transportation Engineering", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["CE 312"], "requirement": "CE 312"},
+        {"code": "CE 413", "title": "CE Project 1 with Fieldtrip", "lectureHours": 1, "laboratoryHours": 3, "units": 2, "requirement": "4th year standing"},
+        {"code": "CE 414", "title": "Quantity Surveying", "lectureHours": 1, "laboratoryHours": 3, "units": 2, "prerequisites": ["CE 322"], "requirement": "CE 322"},
+        {"code": "PC 411", "title": "Specialization 1 – Reinforced Concrete Design", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "4th year standing"},
+        {"code": "PC 412", "title": "Specialization 2 – Design of Steel Structures", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "4th year standing"}
+      ] },
+      { "title": "2nd Semester", "courses": [
+        {"code": "CE 421", "title": "CE Project 2", "lectureHours": 1, "laboratoryHours": 3, "units": 2, "requirement": "4th year standing"},
+        {"code": "CE 422", "title": "Construction Methods & Project Management", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "4th year standing"},
+        {"code": "PC 421", "title": "Specialization 3 – Pre-stressed Concrete Design", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "4th year standing"},
+        {"code": "PC 422", "title": "Specialization 4 – Foundation & Retaining Wall Design", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "requirement": "4th year standing"},
+        {"code": "PC 423", "title": "Specialization 5 – Earthquake Engineering", "lectureHours": 3, "laboratoryHours": 0, "units": 3, "prerequisites": ["CE 311"], "requirement": "CE 311"}
+      ] }
+    ] }
+  ],
+};
+
+const FAILED_BAND = "failed";
+const YEAR_COLOR_COUNT = 4;
+const SEMESTER_COLOR_COUNT = 3;
 const HIGHLIGHT_DURATION_MS = 3000;
 const TOAST_DURATION_MS = 2500;
 const YEAR_OBSERVER_MARGIN = "-20% 0px -70% 0px";
-const COREQUISITE_PREFIX = "CO-REQ ";
-const REPORT_TITLE = "BSCE Curriculum grade report";
 const IMAGE_WIDTH = 720;
 const IMAGE_PADDING = 32;
 const IMAGE_HEADER_HEIGHT = 80;
@@ -160,23 +305,17 @@ const IMAGE_CODE_COLUMN_WIDTH = 110;
 const IMAGE_MAX_SCALE = 3;
 const TEXT_CODE_COLUMN_WIDTH = 16;
 const TEXT_TITLE_COLUMN_WIDTH = 56;
-const GRADE_SCALE = [
-  ["1.00", "Excellent"], ["1.25", "Excellent"], ["1.50", "Very Good"], ["1.75", "Very Good"], ["2.00", "Good"],
-  ["2.25", "Good"], ["2.50", "Average"], ["2.75", "Passing"], ["3.00", "Passing"], ["5.00", "Failed"],
-];
-const GRADE_BAND_LIMITS = [[1.25, "excellent"], [1.75, "good"], [2.25, "average"], [3, "passing"]];
 const TABLE_COLUMNS = [
   { title: "Code" }, { title: "Course" },
   { title: "Lec", className: "numeric hours" }, { title: "Lab", className: "numeric hours" },
-  { title: "Units", className: "numeric" }, { title: "Grade", className: "numeric" },
+  { title: "Units", className: "numeric" }, { title: "Grade", className: "numeric grade-column" },
 ];
-const CURRICULUM_DATA = [["First Year",[["First Semester",[["MATH 111","Differential Calculus",3,0,3,[],""],["CHEM LEC 111","Chemistry for Engineers (Lecture)",3,0,3,[],""],["CHEM LAB 111","Chemistry for Engineers (Laboratory)",0,3,1,[],""],["DRAW 111","Engineering Drawing and Plans",0,3,1,[],""],["CE 111","Civil Engineering Orientation",2,0,2,[],""],["GE 101","Understanding the Self / Pag-unawa sa Sarili",3,0,3,[],""],["GE 102","The Contemporary World / Ang Kasalukuyang Daigdig",3,0,3,[],""],["GE 110","Gender and Society",3,0,3,[],""],["PE 109","PATHFIT 1",2,0,2,[],""],["NSTP 101","ROTC / CWTS / LTS",3,0,3,[],""]]],["Second Semester",[["MATH 122","Integral Calculus",3,0,3,["MATH 111"],"MATH 111"],["PHYS 121","Physics for Engineers",3,3,4,["MATH 111"],"MATH 111"],["COMP 121","Computer Fundamentals and Programming",0,6,2,[],""],["GE 103","Arts Appreciation / Pagpapahalaga sa Sining",3,0,3,[],""],["GE 104","Mathematics in the Modern World / Matematika sa Makabagong Daigdig",3,0,3,[],""],["GE 105","Living in the IT Era",3,0,3,[],""],["PE 110","PATHFIT 2",2,0,2,[],""],["NSTP 102","ROTC / CWTS / LTS",3,0,3,[],""]]]]],["Second Year",[["First Semester",[["MATH 213","Differential Equations",3,0,3,["MATH 122"],"MATH 122"],["MECH 211","Statics of Rigid Bodies",3,0,3,["MATH 122","PHYS 121"],"MATH 122, PHYS 121"],["SURV 211","Fundamentals of Surveying",3,3,4,["DRAW 111"],"DRAW 111"],["ECON 211","Engineering Economics",3,0,3,[],""],["MNGT 211","Engineering Management",2,0,2,[],"2nd year standing"],["CAD 211","Computer-Aided Drafting",0,3,1,["DRAW 111"],"DRAW 111"],["GE 106","Purposive Communication / Malayuning Komunikasyon",3,0,3,[],""],["GE 107","Ethics / Etika",3,0,3,[],""],["PE 111","PATHFIT 3",2,0,2,[],""]]],["Second Semester",[["MATH 224","Engineering Data Analysis",3,0,3,["MATH 122"],"MATH 122"],["MECH 222","Dynamics of Rigid Bodies",2,0,2,["MECH 211"],"MECH 211"],["CE 221","Mechanics of Deformable Bodies",4,0,4,["CHEM LEC 111","MECH 211"],"CHEM LEC 111 / MECH 211"],["CE 223","Construction Materials and Testing",2,3,3,["CE 221"],"CO-REQ CE 221"],["CE 222","Geology for Engineers",2,0,2,[],""],["GE 108","Science, Technology and Society",3,0,3,[],""],["GE 109","Readings in Philippine History",3,0,3,[],""],["GEM 101","Life and Works of Rizal",3,0,3,[],""],["PE 112","PATHFIT 4",2,0,2,[],""]]]]],["Third Year",[["First Semester",[["TECHNO 101","Technopreneurship 101",3,0,3,[],"3rd year standing"],["CE 311","Structural Theory",3,3,4,["CE 221"],"CE 221"],["CE 312","Highway and Railroad Engineering",3,0,3,["SURV 211"],"SURV 211"],["CE 313","Engineering Utilities 1",3,0,3,["PHYS 121"],"PHYS 121"],["CE 314","Engineering Utilities 2",3,0,3,["PHYS 121"],"PHYS 121"],["CE 315","Numerical Solutions to CE Problems",2,3,3,["MATH 213"],"MATH 213"],["GEE 108","Environmental Science",3,0,3,[],""]]],["Second Semester",[["CE 322","Building System Design",2,3,3,["DRAW 111"],"DRAW 111"],["CE 323","CE Laws, Ethics and Standards",2,0,2,[],"3rd year standing"],["CE 324","Hydrology",2,0,2,[],"3rd year standing"],["CE 325","Hydraulics",4,3,5,[],"3rd year standing"],["CE 326","Principles of Steel Design",2,3,3,["CE 311"],"CE 311"],["CE 327","Principles of Reinforced / Pre-stressed Concrete",3,3,4,["CE 311"],"CE 311"]]],["Summer",[["OJT","On-the-Job Training (240 hrs)",2,3,3,[],"3rd year standing"]]]]],["Fourth Year",[["First Semester",[["CE 411","Geotechnical Engineering – Soil Mechanics",3,3,4,["CE 221"],"CE 221"],["CE 412","Principles of Transportation Engineering",3,0,3,["CE 312"],"CE 312"],["CE 413","CE Project 1 with Fieldtrip",1,3,2,[],"4th year standing"],["CE 414","Quantity Surveying",1,3,2,["CE 322"],"CE 322"],["PC 411","Specialization 1 – Reinforced Concrete Design",3,0,3,[],"4th year standing"],["PC 412","Specialization 2 – Design of Steel Structures",3,0,3,[],"4th year standing"]]],["Second Semester",[["CE 421","CE Project 2",1,3,2,[],"4th year standing"],["CE 422","Construction Methods & Project Management",3,0,3,[],"4th year standing"],["PC 421","Specialization 3 – Pre-stressed Concrete Design",3,0,3,[],"4th year standing"],["PC 422","Specialization 4 – Foundation & Retaining Wall Design",3,0,3,[],"4th year standing"],["PC 423","Specialization 5 – Earthquake Engineering",3,0,3,["CE 311"],"CE 311"]]]]]];
 
-const CURRICULUM = CURRICULUM_DATA.map(([yearTitle, semesters]) => ({
-  title: yearTitle,
-  semesters: semesters.map(([semesterTitle, courses]) => ({
-    title: semesterTitle,
-    courses: courses.map((fields) => createCourse(fields, yearTitle, semesterTitle)),
+const CURRICULUM = PROGRAM.years.map((year) => ({
+  title: year.title,
+  semesters: year.semesters.map((semester) => ({
+    title: semester.title,
+    courses: semester.courses.map((course) => createCourse(course, year.title, semester.title)),
   })),
 }));
 const COURSES = CURRICULUM.flatMap((year) => year.semesters.flatMap((semester) => semester.courses));
@@ -187,17 +326,17 @@ const curriculumElement = document.querySelector("#curriculum");
 const searchInput = document.querySelector("#search");
 const emptyMessage = document.querySelector("#empty-message");
 const yearLinks = document.querySelector("#year-links");
-const gwaOutput = document.querySelector("#gwa");
-const gwaDetail = document.querySelector("#gwa-detail");
+const progressBar = document.querySelector("#progress");
+const progressText = document.querySelector("#progress-text");
 const toastElement = document.querySelector("#toast");
 const dialog = document.querySelector("#course-dialog");
 const dialogCode = document.querySelector("#dialog-code");
 const dialogTitle = document.querySelector("#dialog-title");
 const dialogFacts = document.querySelector("#dialog-facts");
 const dialogRelations = document.querySelector("#dialog-relations");
+const relationNote = document.querySelector("#relation-note");
 const gradeOptions = document.querySelector("#grade-options");
 const gradeStatus = document.querySelector("#grade-status");
-const semesterViews = [];
 let gradesByCode = loadGrades();
 let activeCourse = null;
 let toastTimer = null;
@@ -205,12 +344,26 @@ let toastTimer = null;
 initializeApplication();
 
 function initializeApplication() {
+  applyProgramText();
   curriculumElement.replaceChildren(...CURRICULUM.map(createYearSection));
   yearLinks.replaceChildren(...CURRICULUM.map(createYearLink));
-  gradeOptions.replaceChildren(...GRADE_SCALE.map(createGradeOption));
+  gradeOptions.replaceChildren(...PROGRAM.gradeScale.map(createGradeOption));
   refreshGradeDisplays();
   bindEvents();
   observeCurrentYear();
+}
+
+function applyProgramText() {
+  const description = `Courses, units and prerequisites for the ${PROGRAM.name}.`;
+  document.title = `${PROGRAM.shortName} Curriculum`;
+  document.querySelector('meta[name="description"]').content = `${description} Includes a grade tracker.`;
+  document.querySelector("#program-title").textContent = document.title;
+  const developerLinks = PROGRAM.developer.links.map(({ label, url }) => createElement("a", { href: url, textContent: label, target: "_blank", rel: "noopener" }));
+  document.querySelector("footer").replaceChildren(
+    createElement("span", { textContent: `Version ${PROGRAM.version}` }),
+    createElement("span", { textContent: `Developed by ${PROGRAM.developer.name}` }),
+    ...developerLinks,
+  );
 }
 
 function bindEvents() {
@@ -219,14 +372,14 @@ function bindEvents() {
   gradeOptions.addEventListener("change", (event) => updateGrade(activeCourse.code, event.target.value));
   document.querySelector("#clear-grade").addEventListener("click", handleClearGrade);
   dialogRelations.addEventListener("click", handleRelatedCourseClick);
-  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+  dialog.addEventListener("click", handleDialogBackdropClick);
   document.querySelector("#export-text").addEventListener("click", exportText);
   document.querySelector("#export-image").addEventListener("click", exportImageAsync);
   window.addEventListener("storage", handleStorageChange);
 }
 
-function createCourse([code, title, lectureHours, laboratoryHours, units, prerequisites, requirement], yearTitle, semesterTitle) {
-  return { code, title, lectureHours, laboratoryHours, units, prerequisites, requirement, yearTitle, semesterTitle };
+function createCourse(course, yearTitle, semesterTitle) {
+  return { prerequisites: [], requirement: "", ...course, yearTitle, semesterTitle };
 }
 
 function createElement(tagName, { dataset = {}, ...properties } = {}, children = []) {
@@ -240,24 +393,28 @@ function createYearId(yearTitle) {
   return yearTitle.toLowerCase().replaceAll(" ", "-");
 }
 
-function createYearLink(year) {
-  const label = year.title.replace(" Year", "");
-  return createElement("a", { href: `#${createYearId(year.title)}`, textContent: label, ariaLabel: `Jump to ${year.title}` });
+function createYearColorIndex(yearIndex) {
+  return String((yearIndex % YEAR_COLOR_COUNT) + 1);
 }
 
-function createYearSection(year) {
-  return createElement("section", { className: "year", id: createYearId(year.title) }, [
+function createYearLink(year, yearIndex) {
+  const properties = { href: `#${createYearId(year.title)}`, textContent: year.title.replace(" Year", ""), ariaLabel: `Jump to ${year.title}`, dataset: { yearIndex: createYearColorIndex(yearIndex) } };
+  return createElement("a", properties);
+}
+
+function createYearSection(year, yearIndex) {
+  const properties = { className: "year", id: createYearId(year.title), dataset: { yearIndex: createYearColorIndex(yearIndex) } };
+  return createElement("section", properties, [
     createElement("h2", { textContent: year.title }),
     ...year.semesters.map(createSemesterSection),
   ]);
 }
 
-function createSemesterSection(semester) {
-  const statsElement = createElement("p", { className: "muted" });
-  semesterViews.push({ courses: semester.courses, statsElement });
+function createSemesterSection(semester, semesterIndex) {
   const tableLabel = `${semester.courses[0].yearTitle} ${semester.title}`;
-  return createElement("section", { className: "semester" }, [
-    createElement("div", { className: "semester-header" }, [createElement("h3", { textContent: semester.title }), statsElement]),
+  const properties = { className: "semester", dataset: { semesterIndex: String((semesterIndex % SEMESTER_COLOR_COUNT) + 1) } };
+  return createElement("section", properties, [
+    createElement("div", { className: "semester-header" }, [createElement("h3", { textContent: semester.title })]),
     createElement("div", { className: "table-scroll" }, [createCourseTable(semester.courses, tableLabel)]),
   ]);
 }
@@ -272,73 +429,69 @@ function createCourseTable(courses, tableLabel) {
 }
 
 function createCourseRow(course) {
-  return createElement("tr", { dataset: { courseCode: course.code } }, [
+  return createElement("tr", { dataset: { courseCode: course.code, link: classifyCourseLinks(course) } }, [
     createElement("td", { className: "course-code", textContent: course.code }),
     createElement("td", {}, [createElement("button", { type: "button", className: "course-title", textContent: course.title }), createCourseNotes(course)]),
     createElement("td", { className: "numeric hours", textContent: course.lectureHours }),
     createElement("td", { className: "numeric hours", textContent: course.laboratoryHours }),
     createElement("td", { className: "numeric", textContent: course.units }),
-    createElement("td", { className: "numeric" }, [createElement("button", { type: "button", className: "grade-button" })]),
+    createElement("td", { className: "numeric grade-column" }, [createElement("button", { type: "button", className: "grade-button" })]),
   ]);
+}
+
+function classifyCourseLinks(course) {
+  const requiresCourse = course.prerequisites.length > 0;
+  const unlocksCourse = findDependentCodes(course.code).length > 0;
+  if (requiresCourse && unlocksCourse) return "both";
+  if (requiresCourse) return "requires";
+  return unlocksCourse ? "unlocks" : "none";
 }
 
 function createCourseNotes(course) {
   const notes = [];
-  if (course.requirement) notes.push(describeRequirement(course.requirement));
+  if (course.requirement) {
+    const requirementClass = course.prerequisites.length > 0 ? "note-requires" : "";
+    notes.push(createElement("span", { className: requirementClass, textContent: describeRequirement(course.requirement) }));
+  }
   const dependentCount = findDependentCodes(course.code).length;
-  if (dependentCount > 0) notes.push(`Unlocks ${dependentCount} ${dependentCount === 1 ? "course" : "courses"}`);
-  return createElement("p", { className: "course-notes" }, notes.map((text) => createElement("span", { textContent: text })));
+  if (dependentCount > 0) {
+    const unlockText = `Unlocks ${dependentCount} ${dependentCount === 1 ? "course" : "courses"}`;
+    notes.push(createElement("span", { className: "note-unlocks", textContent: unlockText }));
+  }
+  return createElement("p", { className: "course-notes" }, notes);
 }
 
 function describeRequirement(requirement) {
-  if (requirement.startsWith(COREQUISITE_PREFIX)) return `Corequisite ${requirement.slice(COREQUISITE_PREFIX.length)}`;
+  if (requirement.startsWith(PROGRAM.corequisitePrefix)) return `Corequisite ${requirement.slice(PROGRAM.corequisitePrefix.length)}`;
   return `Requires ${requirement}`;
 }
 
 function createTotalRow(courses) {
-  const totalOf = (readValue) => sumBy(courses, readValue);
+  const totalOf = (readValue) => courses.reduce((total, course) => total + readValue(course), 0);
   return createElement("tr", {}, [
     createElement("td", { colSpan: 2, textContent: "Total" }),
     createElement("td", { className: "numeric hours", textContent: totalOf((course) => course.lectureHours) }),
     createElement("td", { className: "numeric hours", textContent: totalOf((course) => course.laboratoryHours) }),
     createElement("td", { className: "numeric", textContent: totalOf((course) => course.units) }),
-    createElement("td"),
+    createElement("td", { className: "grade-column" }),
   ]);
 }
 
-function sumBy(items, readValue) {
-  return items.reduce((total, item) => total + readValue(item), 0);
-}
-
 function findGradeBand(gradeValue) {
-  const matchingLimit = GRADE_BAND_LIMITS.find(([limit]) => Number(gradeValue) <= limit);
-  return matchingLimit ? matchingLimit[1] : "failed";
+  const matchingBand = PROGRAM.gradeBands.find(({ upTo }) => Number(gradeValue) <= upTo);
+  return matchingBand ? matchingBand.band : FAILED_BAND;
 }
 
-function summarizeGrades(courses, grades) {
-  const gradedCourses = courses.filter((course) => grades[course.code]);
-  const gradedUnits = sumBy(gradedCourses, (course) => course.units);
-  const weightedPoints = sumBy(gradedCourses, (course) => Number(grades[course.code]) * course.units);
-  const average = gradedUnits > 0 ? weightedPoints / gradedUnits : null;
-  return { average, gradedCount: gradedCourses.length, gradedUnits };
-}
-
-function formatAverage(average) {
-  return average === null ? "-" : average.toFixed(4);
-}
-
-function setBand(element, gradeValue) {
-  if (!gradeValue) {
-    delete element.dataset.band;
-    return;
-  }
-  element.dataset.band = findGradeBand(gradeValue);
+function countGradedCourses() {
+  return COURSES.filter((course) => gradesByCode[course.code]).length;
 }
 
 function refreshGradeDisplays() {
   document.querySelectorAll("tr[data-course-code]").forEach(updateGradeButton);
-  semesterViews.forEach(updateSemesterStats);
-  updateSummary();
+  const gradedCount = countGradedCourses();
+  progressBar.max = COURSES.length;
+  progressBar.value = gradedCount;
+  progressText.textContent = `${gradedCount} of ${COURSES.length} graded`;
 }
 
 function updateGradeButton(row) {
@@ -348,19 +501,8 @@ function updateGradeButton(row) {
   button.textContent = grade ?? "Add";
   button.ariaLabel = grade ? `Grade ${grade} for ${code}. Change grade` : `Add grade for ${code}`;
   button.toggleAttribute("data-empty", !grade);
-  setBand(button, grade);
-}
-
-function updateSemesterStats({ courses, statsElement }) {
-  const { average } = summarizeGrades(courses, gradesByCode);
-  statsElement.textContent = average === null ? "" : `GWA ${formatAverage(average)}`;
-}
-
-function updateSummary() {
-  const { average, gradedCount } = summarizeGrades(COURSES, gradesByCode);
-  gwaOutput.textContent = formatAverage(average);
-  setBand(gwaOutput, average);
-  gwaDetail.textContent = `${gradedCount} of ${COURSES.length} courses graded`;
+  if (grade) button.dataset.band = findGradeBand(grade);
+  else delete button.dataset.band;
 }
 
 function updateGrade(code, grade) {
@@ -370,6 +512,7 @@ function updateGrade(code, grade) {
   gradesByCode = nextGrades;
   saveGrades(gradesByCode);
   refreshGradeDisplays();
+  renderRelations(activeCourse);
   gradeStatus.textContent = grade ? `Saved ${grade} for ${code}.` : `Cleared the grade for ${code}.`;
 }
 
@@ -379,25 +522,25 @@ function handleClearGrade() {
 }
 
 function handleStorageChange(event) {
-  if (event.key !== STORAGE_KEY) return;
+  if (event.key !== PROGRAM.storageKey) return;
   gradesByCode = loadGrades();
   refreshGradeDisplays();
 }
 
 function loadGrades() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    return JSON.parse(localStorage.getItem(PROGRAM.storageKey)) ?? {};
   } catch (error) {
-    console.error(`Failed to load grades from localStorage key=${STORAGE_KEY}: ${error.message}`);
+    console.error(`Failed to load grades from localStorage key=${PROGRAM.storageKey}: ${error.message}`);
     return {};
   }
 }
 
 function saveGrades(grades) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(grades));
+    localStorage.setItem(PROGRAM.storageKey, JSON.stringify(grades));
   } catch (error) {
-    console.error(`Failed to save grades to localStorage key=${STORAGE_KEY}: ${error.message}`);
+    console.error(`Failed to save grades to localStorage key=${PROGRAM.storageKey}: ${error.message}`);
     showToast("Grades could not be saved in this browser.");
   }
 }
@@ -420,15 +563,16 @@ function findPrerequisiteCodes(code) {
   return COURSES_BY_CODE.get(code).prerequisites;
 }
 
-function collectRelatedCodes(startCode, findNextCodes) {
-  const relatedCodes = [];
+function collectRelatedLevels(startCode, findNextCodes) {
+  const levels = [];
+  const seenCodes = new Set([startCode]);
   let frontier = [startCode];
   while (frontier.length > 0) {
-    const nextCodes = frontier.flatMap(findNextCodes).filter((code) => code !== startCode && !relatedCodes.includes(code));
-    frontier = [...new Set(nextCodes)];
-    relatedCodes.push(...frontier);
+    frontier = [...new Set(frontier.flatMap(findNextCodes))].filter((code) => !seenCodes.has(code));
+    frontier.forEach((code) => seenCodes.add(code));
+    if (frontier.length > 0) levels.push(frontier);
   }
-  return relatedCodes;
+  return levels;
 }
 
 function handleCurriculumClick(event) {
@@ -436,18 +580,22 @@ function handleCurriculumClick(event) {
   if (row) openCourseDialog(COURSES_BY_CODE.get(row.dataset.courseCode));
 }
 
+function handleDialogBackdropClick(event) {
+  if (event.target === dialog) dialog.close();
+}
+
 function openCourseDialog(course) {
   activeCourse = course;
   dialogCode.textContent = course.code;
   dialogTitle.textContent = course.title;
   dialogFacts.textContent = `${course.yearTitle}, ${course.semesterTitle}. ${course.lectureHours} lecture hours, ${course.laboratoryHours} laboratory hours, ${course.units} units.`;
-  dialogRelations.replaceChildren(...createRelationSections(course));
   gradeStatus.textContent = "";
   syncGradeOptions();
+  renderRelations(course);
   dialog.showModal();
 }
 
-function createGradeOption([value, label]) {
+function createGradeOption({ value, label }) {
   return createElement("label", { className: "grade-option", dataset: { band: findGradeBand(value) } }, [
     createElement("input", { type: "radio", name: "grade", value }),
     createElement("span", {}, [createElement("strong", { textContent: value }), createElement("small", { textContent: label })]),
@@ -460,32 +608,38 @@ function syncGradeOptions() {
   });
 }
 
-function createRelationSections(course) {
-  const requirementNote = course.requirement ? describeRequirement(course.requirement) : "";
-  const sections = [
-    createRelationSection("Prerequisites", collectRelatedCodes(course.code, findPrerequisiteCodes), requirementNote),
-    createRelationSection("Required by", collectRelatedCodes(course.code, findDependentCodes)),
-  ].filter(Boolean);
-  if (sections.length > 0) return sections;
-  return [createElement("p", { className: "muted", textContent: "This course has no prerequisites and no course depends on it." })];
+function renderRelations(course) {
+  const prerequisiteLevels = collectRelatedLevels(course.code, findPrerequisiteCodes).reverse();
+  const dependentLevels = collectRelatedLevels(course.code, findDependentCodes);
+  const levels = [
+    ...prerequisiteLevels.map((codes) => ({ role: "prerequisite", codes })),
+    { role: "current", codes: [course.code] },
+    ...dependentLevels.map((codes) => ({ role: "dependent", codes })),
+  ];
+  const hasRelations = prerequisiteLevels.length + dependentLevels.length > 0;
+  relationNote.textContent = describeRelations(course, hasRelations);
+  dialogRelations.replaceChildren(...(hasRelations ? [createElement("ol", { className: "chain" }, levels.map(createChainLevel))] : []));
 }
 
-function createRelationSection(heading, codes, note = "") {
-  if (codes.length === 0 && !note) return null;
-  const noteElements = note ? [createElement("p", { className: "muted", textContent: note })] : [];
-  return createElement("section", { className: "related-section" }, [
-    createElement("h3", { textContent: heading }),
-    ...noteElements,
-    createElement("ul", { className: "related-list" }, codes.map(createRelatedItem)),
-  ]);
+function describeRelations(course, hasRelations) {
+  const requirement = course.requirement ? `${describeRequirement(course.requirement)}. ` : "";
+  if (!hasRelations) return `${requirement}No course in this curriculum is linked to ${course.code}.`;
+  return `${requirement}Courses above come first. Courses below are unlocked by ${course.code}. Select one to find it in the list.`;
 }
 
-function createRelatedItem(code) {
-  const button = createElement("button", { type: "button", className: "related-button", dataset: { locateCode: code } }, [
+function createChainLevel({ role, codes }) {
+  return createElement("li", { className: "chain-level" }, codes.map((code) => createChainChip(code, role)));
+}
+
+function createChainChip(code, role) {
+  const grade = gradesByCode[code];
+  const children = [
     createElement("strong", { textContent: code }),
-    createElement("span", { textContent: COURSES_BY_CODE.get(code).title }),
-  ]);
-  return createElement("li", {}, [button]);
+    createElement("span", { className: "chain-title", textContent: COURSES_BY_CODE.get(code).title }),
+  ];
+  if (grade) children.push(createElement("span", { className: "chain-grade", textContent: grade, dataset: { band: findGradeBand(grade) } }));
+  if (role === "current") return createElement("div", { className: "chain-chip", dataset: { role } }, children);
+  return createElement("button", { type: "button", className: "chain-chip", dataset: { role, locateCode: code } }, children);
 }
 
 function handleRelatedCourseClick(event) {
@@ -552,13 +706,16 @@ function buildReportEntries(grades) {
 }
 
 function describeReportSummary() {
-  const { average, gradedCount } = summarizeGrades(COURSES, gradesByCode);
   const exportedOn = new Date().toLocaleDateString("en-PH", { dateStyle: "long" });
-  return `GWA ${formatAverage(average)} from ${gradedCount} of ${COURSES.length} courses graded. Exported ${exportedOn}.`;
+  return `${countGradedCourses()} of ${COURSES.length} courses graded. Exported ${exportedOn}.`;
+}
+
+function createReportTitle() {
+  return `${PROGRAM.shortName} Curriculum grade report`;
 }
 
 function createReportFilename(extension) {
-  return `BSCE_Grades_${new Date().toISOString().split("T")[0]}.${extension}`;
+  return `${PROGRAM.shortName}_Grades_${new Date().toISOString().split("T")[0]}.${extension}`;
 }
 
 function downloadFile(filename, blob) {
@@ -568,7 +725,7 @@ function downloadFile(filename, blob) {
 }
 
 function exportText() {
-  const lines = [REPORT_TITLE, describeReportSummary(), ...buildReportEntries(gradesByCode).map(formatTextLine)];
+  const lines = [createReportTitle(), describeReportSummary(), ...buildReportEntries(gradesByCode).map(formatTextLine)];
   downloadFile(createReportFilename("txt"), new Blob([lines.join("\n")], { type: "text/plain" }));
   showToast("Text report exported.");
 }
@@ -614,7 +771,7 @@ function paintText(canvasContext, text, x, y, { font, color, align = "left" }) {
 }
 
 function paintReport(canvasContext, entries) {
-  paintText(canvasContext, REPORT_TITLE, IMAGE_PADDING, IMAGE_PADDING + 24, { font: '32px "Bebas Neue"', color: "--text" });
+  paintText(canvasContext, createReportTitle(), IMAGE_PADDING, IMAGE_PADDING + 24, { font: '32px "Anton SC"', color: "--text" });
   paintText(canvasContext, describeReportSummary(), IMAGE_PADDING, IMAGE_PADDING + 52, { font: "13px Inter", color: "--text-muted" });
   entries.forEach((entry, index) => {
     const baseline = IMAGE_PADDING + IMAGE_HEADER_HEIGHT + index * IMAGE_ROW_HEIGHT;
@@ -623,12 +780,14 @@ function paintReport(canvasContext, entries) {
 }
 
 function paintEntry(canvasContext, { kind, text, course, grade }, baseline) {
-  if (kind === "year") return paintText(canvasContext, text, IMAGE_PADDING, baseline, { font: '22px "Bebas Neue"', color: "--text" });
+  if (kind === "year") return paintText(canvasContext, text, IMAGE_PADDING, baseline, { font: '22px "Anton SC"', color: "--text" });
   if (kind === "semester") return paintText(canvasContext, text, IMAGE_PADDING, baseline, { font: "600 13px Inter", color: "--text-muted" });
   const titleX = IMAGE_PADDING + IMAGE_CODE_COLUMN_WIDTH;
   const gradeX = IMAGE_WIDTH - IMAGE_PADDING;
   paintText(canvasContext, course.code, IMAGE_PADDING, baseline, { font: "600 12px Inter", color: "--text" });
-  paintText(canvasContext, fitText(canvasContext, course.title, gradeX - titleX - IMAGE_PADDING), titleX, baseline, { font: "12px Inter", color: "--text-muted" });
+  canvasContext.font = "12px Inter";
+  const title = fitText(canvasContext, course.title, gradeX - titleX - IMAGE_PADDING);
+  paintText(canvasContext, title, titleX, baseline, { font: "12px Inter", color: "--text-muted" });
   const gradeColor = grade ? `--grade-${findGradeBand(grade)}` : "--text-muted";
   paintText(canvasContext, grade ?? "-", gradeX, baseline, { font: "600 12px Inter", color: gradeColor, align: "right" });
 }
