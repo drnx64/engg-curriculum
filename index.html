@@ -371,19 +371,42 @@
         bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
         z-index: 4;
         display: flex;
-        gap: 0.25rem;
+        /* Leaves room for the back-to-top button, so the pill never runs off
+           screen no matter how many programs exist. */
+        max-width: calc(100vw - 2 * var(--space-2) - 4rem);
         padding: 0.25rem;
         border-radius: var(--radius-pill);
         transform: translateX(-50%);
+        /* Clips the scrolling track to the pill's rounded corners. */
+        overflow: hidden;
+      }
+      /* Chips scroll inside the glass shell, so the shell's border ring and
+         backdrop stay fixed while the chips move beneath them. */
+      .program-switch-track {
+        position: relative;
+        display: flex;
+        gap: 0.25rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .program-switch-track::-webkit-scrollbar {
+        display: none;
       }
       .program-chip {
         display: inline-flex;
+        /* Never squash: the track scrolls instead of the chips shrinking. */
+        flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        /* WARNING: #liquid-glass-pill is sized for exactly three 3.5rem chips. */
+        /* #liquid-glass-pill is sized for exactly three 3.5rem chips (184px).
+           index.html measures the shell and drops that filter when it differs. */
         width: 3.5rem;
         min-height: 2.5rem;
         border-radius: var(--radius-pill);
+        scroll-snap-align: center;
         color: var(--text-muted);
         text-decoration: none;
         transition:
@@ -858,6 +881,12 @@
       .program-switch {
         backdrop-filter: blur(6px) url(#liquid-glass-pill) saturate(180%);
       }
+      /* The pill's refraction map is a fixed 184x48 image (exactly three
+         3.5rem chips). Stretching it to a wider shell smears the glass edge,
+         so index.html swaps this in whenever the shell is a different width. */
+      .program-switch[data-glass="scaled"] {
+        backdrop-filter: blur(6px) saturate(180%);
+      }
       .back-to-top {
         backdrop-filter: blur(6px) url(#liquid-glass-circle) saturate(180%);
       }
@@ -1147,7 +1176,9 @@
       ></noscript
     >
     <footer class="page"></footer>
-    <nav class="program-switch" id="program-switch" aria-label="Choose a curriculum"></nav>
+    <nav class="program-switch" aria-label="Choose a curriculum">
+      <div class="program-switch-track" id="program-switch"></div>
+    </nav>
     <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
       <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
     </button>
@@ -1183,315 +1214,7 @@
       </div>
     </dialog>
     <p id="toast" role="status" hidden></p>
-    <script>
-window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
-window.CURRICULUM_PROGRAMS.civil = {
-  code: "CE",
-  label: "Civil Engineering",
-  name: "Bachelor of Science in Civil Engineering",
-  shortName: "BSCE",
-  storageKey: "bsce_grades_v1",
-  years: [
-    { "title": "1st Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"DRAW 111","title":"Engineering Drawing and Plans","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"CE 111","title":"Civil Engineering Orientation","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 110","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":0,"laboratoryHours":6,"units":2},
-        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 105","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] }
-    ] },
-    { "title": "2nd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
-        {"code":"MECH 211","title":"Statics of Rigid Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122","PHYS 121"],"requirement":"MATH 122, PHYS 121"},
-        {"code":"SURV 211","title":"Fundamentals of Surveying","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
-        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"MNGT 211","title":"Engineering Management","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"2nd year standing"},
-        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
-        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
-        {"code":"MECH 222","title":"Dynamics of Rigid Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211"],"requirement":"MECH 211"},
-        {"code":"CE 221","title":"Mechanics of Deformable Bodies","lectureHours":4,"laboratoryHours":0,"units":4,"prerequisites":["CHEM LEC 111","MECH 211"],"requirement":"CHEM LEC 111 / MECH 211"},
-        {"code":"CE 223","title":"Construction Materials and Testing","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["CE 221"],"requirement":"CO-REQ CE 221"},
-        {"code":"CE 222","title":"Geology for Engineers","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"GE 108","title":"Science, Technology and Society","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 109","title":"Readings in Philippine History","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] }
-    ] },
-    { "title": "3rd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"},
-        {"code":"CE 311","title":"Structural Theory","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 221"],"requirement":"CE 221"},
-        {"code":"CE 312","title":"Highway and Railroad Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["SURV 211"],"requirement":"SURV 211"},
-        {"code":"CE 313","title":"Engineering Utilities 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
-        {"code":"CE 314","title":"Engineering Utilities 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
-        {"code":"CE 315","title":"Numerical Solutions to CE Problems","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
-        {"code":"GEE 108","title":"Environmental Science","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"CE 322","title":"Building System Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
-        {"code":"CE 323","title":"CE Laws, Ethics and Standards","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"},
-        {"code":"CE 324","title":"Hydrology","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"},
-        {"code":"CE 325","title":"Hydraulics","lectureHours":4,"laboratoryHours":3,"units":5,"requirement":"3rd year standing"},
-        {"code":"CE 326","title":"Principles of Steel Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["CE 311"],"requirement":"CE 311"},
-        {"code":"CE 327","title":"Principles of Reinforced / Pre-stressed Concrete","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 311"],"requirement":"CE 311"}
-      ] },
-      { "title": "Summer", "courses": [
-        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":2,"laboratoryHours":3,"units":3,"requirement":"3rd year standing"}
-      ] }
-    ] },
-    { "title": "4th Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"CE 411","title":"Geotechnical Engineering – Soil Mechanics","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["CE 221"],"requirement":"CE 221"},
-        {"code":"CE 412","title":"Principles of Transportation Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["CE 312"],"requirement":"CE 312"},
-        {"code":"CE 413","title":"CE Project 1 with Fieldtrip","lectureHours":1,"laboratoryHours":3,"units":2,"requirement":"4th year standing"},
-        {"code":"CE 414","title":"Quantity Surveying","lectureHours":1,"laboratoryHours":3,"units":2,"prerequisites":["CE 322"],"requirement":"CE 322"},
-        {"code":"PC 411","title":"Specialization 1 – Reinforced Concrete Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
-        {"code":"PC 412","title":"Specialization 2 – Design of Steel Structures","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"CE 421","title":"CE Project 2","lectureHours":1,"laboratoryHours":3,"units":2,"requirement":"4th year standing"},
-        {"code":"CE 422","title":"Construction Methods & Project Management","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
-        {"code":"PC 421","title":"Specialization 3 – Pre-stressed Concrete Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
-        {"code":"PC 422","title":"Specialization 4 – Foundation & Retaining Wall Design","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"},
-        {"code":"PC 423","title":"Specialization 5 – Earthquake Engineering","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["CE 311"],"requirement":"CE 311"}
-      ] }
-    ] }
-  ],
-};
-</script>
-    <script>
-window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
-window.CURRICULUM_PROGRAMS.electrical = {
-  code: "EE",
-  label: "Electrical Engineering",
-  name: "Bachelor of Science in Electrical Engineering",
-  shortName: "BSEE",
-  storageKey: "bsee_grades_v1",
-  years: [
-    { "title": "1st Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEE 102","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":1,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":1,"laboratoryHours":2,"units":4,"prerequisites":["MATH 122"],"requirement":"CO-REQ MATH 122"},
-        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":0,"laboratoryHours":3,"units":3},
-        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEE 103","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["NSTP 101"],"requirement":"NSTP 101"}
-      ] }
-    ] },
-    { "title": "2nd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
-        {"code":"MECH 211E","title":"Engineering Mechanics (Statics of Rigid Bodies and Dynamics)","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
-        {"code":"THERMO 211E","title":"Basic Thermodynamics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
-        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"EE 211","title":"Electrical Circuits 1","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
-        {"code":"EE 212","title":"Environmental Science and Engineering","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"MATH 225","title":"Advanced Mathematics for EE","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
-        {"code":"EE 221","title":"Electrical Circuits 2","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 211"],"requirement":"EE 211"},
-        {"code":"EE 222","title":"Electronic Circuits: Device and Analysis","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 211"],"requirement":"EE 211"},
-        {"code":"EE 223","title":"Electromagnetics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 213","PHYS 121"],"requirement":"MATH 213, PHYS 121"},
-        {"code":"GE 108","title":"Science, Technology and Society / Agham, Teknolohiya at Lipunan","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 109","title":"Readings in Philippine History / Mga Babasahin Hinggil sa Kasaysayan ng Pilipinas","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] }
-    ] },
-    { "title": "3rd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MECH 313E","title":"Fundamentals of Deformable Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211E"],"requirement":"MECH 211E"},
-        {"code":"EE 311","title":"Electrical Machines 1 (DC Machineries)","lectureHours":2,"laboratoryHours":6,"units":4,"prerequisites":["EE 221","EE 223"],"requirement":"EE 221, EE 223"},
-        {"code":"EE 312","title":"Industrial Electronics","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 222"],"requirement":"EE 222"},
-        {"code":"EE 313","title":"Logic Circuit and Switching Theory","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["EE 222"],"requirement":"EE 222"},
-        {"code":"EE 314","title":"Fundamentals of Electronic Communication","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["EE 222"],"requirement":"EE 222"},
-        {"code":"EE 315","title":"Numerical Methods and Analysis","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MATH 225"],"requirement":"MATH 225"},
-        {"code":"EE 316","title":"Research Methods","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["MATH 224"],"requirement":"MATH 224"},
-        {"code":"ME 315E","title":"Fluid Mechanics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["PHYS 121"],"requirement":"PHYS 121"},
-        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 224"],"requirement":"MATH 224"},
-        {"code":"GEE 106","title":"Philippine Popular Culture","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"EE 321","title":"Electrical Machines 2 (AC Machineries)","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 311"],"requirement":"EE 311"},
-        {"code":"EE 322","title":"Electrical Apparatus and Devices","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 221"],"requirement":"EE 221"},
-        {"code":"EE 323","title":"Microprocessor Systems","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["EE 313"],"requirement":"EE 313"},
-        {"code":"EE 324","title":"Feedback Control Systems","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 225","EE 222"],"requirement":"MATH 225, EE 222"},
-        {"code":"EE 325","title":"EE Laws, Codes and Professional Ethics","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["GE 107"],"requirement":"GE 107"},
-        {"code":"EE 326","title":"Research Project or Capstone Design Project","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 316"],"requirement":"EE 316"},
-        {"code":"ME 321E","title":"Materials Science and Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["CHEM LEC 111","MECH 313E"],"requirement":"CHEM LEC 111, MECH 313E"},
-        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"}
-      ] },
-      { "title": "Summer", "courses": [
-        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":3,"laboratoryHours":0,"units":2,"requirement":"3rd year standing"}
-      ] }
-    ] },
-    { "title": "4th Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"EE 411","title":"Electrical System and Illumination Engineering Design","lectureHours":2,"laboratoryHours":6,"units":5,"prerequisites":["EE 321"],"requirement":"EE 321"},
-        {"code":"EE 412","title":"Instrumentation and Control","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 324"],"requirement":"EE 324"},
-        {"code":"EE 413","title":"Electrical Standards and Practices","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 325"],"requirement":"EE 325"},
-        {"code":"EE 414","title":"Management of Engineering Projects","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ECON 211"],"requirement":"ECON 211"},
-        {"code":"EE ELECT 1","title":"Electrical Engineering Course 1","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"4th year standing"}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"EE 421","title":"Power System Analysis","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["EE 413"],"requirement":"EE 413"},
-        {"code":"EE 422","title":"Fundamentals of Power Plant Engineering Design","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["EE 421"],"requirement":"CO-REQ EE 421"},
-        {"code":"EE 423","title":"Distribution Systems and Substation Design","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 421"],"requirement":"CO-REQ EE 421"},
-        {"code":"EE 424","title":"Seminar/Colloquium/Plant Visit","lectureHours":0,"laboratoryHours":3,"units":1,"requirement":"4th year standing"},
-        {"code":"BOSH 101","title":"Basic Occupational Safety and Health","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"EE ELECT 2","title":"Electrical Engineering Course 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["EE ELECT 1"],"requirement":"EE ELECT 1"}
-      ] }
-    ] }
-  ],
-};
-</script>
-    <script>
-window.CURRICULUM_PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
-window.CURRICULUM_PROGRAMS.mechanical = {
-  code: "ME",
-  label: "Mechanical Engineering",
-  name: "Bachelor of Science in Mechanical Engineering",
-  shortName: "BSME",
-  storageKey: "bsme_grades_v1",
-  years: [
-    { "title": "1st Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 111","title":"Differential Calculus","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LEC 111","title":"Chemistry for Engineers (Lecture)","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"CHEM LAB 111","title":"Chemistry for Engineers (Laboratory)","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"DRAW 111","title":"Engineering Drawing and Plans","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"ME 111","title":"Mechanical Engineering Orientation","lectureHours":1,"laboratoryHours":0,"units":1},
-        {"code":"GE 101","title":"Understanding the Self / Pag-unawa sa Sarili","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 102","title":"The Contemporary World / Ang Kasalukuyang Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEE 102","title":"Gender and Society","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 109","title":"PATHFIT 1","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 101","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 122","title":"Integral Calculus","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"PHYS 121","title":"Physics for Engineers","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["MATH 111"],"requirement":"MATH 111"},
-        {"code":"COMP 121","title":"Computer Fundamentals and Programming","lectureHours":0,"laboratoryHours":3,"units":1},
-        {"code":"GE 103","title":"Arts Appreciation / Pagpapahalaga sa Sining","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 104","title":"Mathematics in the Modern World / Matematika sa Makabagong Daigdig","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GEE 103","title":"Living in the IT Era","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 110","title":"PATHFIT 2","lectureHours":2,"laboratoryHours":0,"units":2},
-        {"code":"NSTP 102","title":"ROTC / CWTS / LTS","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["NSTP 101"],"requirement":"NSTP 101"}
-      ] }
-    ] },
-    { "title": "2nd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MATH 213","title":"Differential Equations","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
-        {"code":"MECH 211","title":"Statics of Rigid Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
-        {"code":"ME TECH 211","title":"Workshop Theory and Practice","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"2nd year standing, DRAW 111"},
-        {"code":"THERMO 211","title":"Thermodynamics 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
-        {"code":"CAD 211","title":"Computer-Aided Drafting","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["DRAW 111"],"requirement":"DRAW 111"},
-        {"code":"EE 201","title":"Basic Electrical Engineering","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["PHYS 121","MATH 122"],"requirement":"PHYS 121, MATH 122"},
-        {"code":"GE 106","title":"Purposive Communication / Malayuning Komunikasyon","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 107","title":"Ethics / Etika","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 111","title":"PATHFIT 3","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"MATH 224","title":"Engineering Data Analysis","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 122"],"requirement":"MATH 122"},
-        {"code":"MATH 225","title":"Advanced Mathematics for ME","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MATH 213"],"requirement":"MATH 213"},
-        {"code":"MECH 222","title":"Dynamics of Rigid Bodies","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MECH 211"],"requirement":"MECH 211"},
-        {"code":"ME TECH 222","title":"Machine Shop Theory","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME TECH 211"],"requirement":"ME TECH 211"},
-        {"code":"ME MNGT 221","title":"Engineering Management","lectureHours":2,"laboratoryHours":0,"units":2,"requirement":"2nd year standing"},
-        {"code":"THERMO 222","title":"Thermodynamics 2","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["THERMO 211"],"requirement":"THERMO 211"},
-        {"code":"EE 202","title":"Basic Electronics","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 201","MATH 225"],"requirement":"EE 201, MATH 225"},
-        {"code":"GE 108","title":"Science, Technology and Society / Agham, Teknolohiya at Lipunan","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"GE 109","title":"Readings in Philippine History / Mga Babasahin Hinggil sa Kasaysayan ng Pilipinas","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"PE 112","title":"PATHFIT 4","lectureHours":2,"laboratoryHours":0,"units":2}
-      ] }
-    ] },
-    { "title": "3rd Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"MECH 313","title":"Mechanics of Deformable Bodies","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["MECH 222"],"requirement":"MECH 222"},
-        {"code":"COMP 312","title":"Computer Applications for ME","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["CAD 211","COMP 121"],"requirement":"CAD 211, COMP 121"},
-        {"code":"ME 312","title":"Machine Elements","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MECH 222"],"requirement":"MECH 222"},
-        {"code":"ME 313","title":"Vibration Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["MATH 225"],"requirement":"MATH 225"},
-        {"code":"ME 314","title":"Heat Transfer","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["THERMO 222"],"requirement":"THERMO 222"},
-        {"code":"ME 315","title":"Fluid Mechanics","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["THERMO 211","MECH 222"],"requirement":"THERMO 211, MECH 222"},
-        {"code":"EE 301","title":"DC and AC Machinery","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 202"],"requirement":"EE 202"},
-        {"code":"GEE 108","title":"Environmental Science","lectureHours":3,"laboratoryHours":0,"units":3},
-        {"code":"ECON 211","title":"Engineering Economics","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"ME 321","title":"Materials Science & Engineering for ME","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["MECH 313","CHEM LEC 111"],"requirement":"MECH 313, CHEM LEC 111"},
-        {"code":"ME 322","title":"Refrigeration Systems","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 314","ME 315"],"requirement":"ME 314, ME 315"},
-        {"code":"ME 323","title":"Fluid Machineries","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 315"],"requirement":"ME 315"},
-        {"code":"ME 324","title":"Combustion Engineering","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME 314","CHEM LEC 111"],"requirement":"ME 314, CHEM LEC 111"},
-        {"code":"ME 326","title":"Mechanical Engineering Laboratory 1","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["ME 324"],"requirement":"3rd year standing, ME 324"},
-        {"code":"ME ELECT 321","title":"Mechanical Engineering Elective 1 (Energy Engineering & Management)","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME 314","ECON 211"],"requirement":"ME 314, ECON 211"},
-        {"code":"RES 321","title":"Methods of Research","lectureHours":1,"laboratoryHours":0,"units":1,"prerequisites":["ECON 211","MATH 224"],"requirement":"ECON 211, MATH 224"},
-        {"code":"TECHNO 101","title":"Technopreneurship","lectureHours":3,"laboratoryHours":0,"units":3,"requirement":"3rd year standing"},
-        {"code":"GEM 101","title":"Life and Works of Rizal","lectureHours":3,"laboratoryHours":0,"units":3}
-      ] },
-      { "title": "Summer", "courses": [
-        {"code":"OJT","title":"On-the-Job Training (240 hrs)","lectureHours":0,"laboratoryHours":3,"units":1,"requirement":"3rd year standing"}
-      ] }
-    ] },
-    { "title": "4th Year", "semesters": [
-      { "title": "1st Semester", "courses": [
-        {"code":"ME 411","title":"Air-Conditioning and Ventilation Systems","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 322"],"requirement":"ME 322"},
-        {"code":"ME 412","title":"Control Engineering","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["EE 301"],"requirement":"EE 301"},
-        {"code":"ME 413","title":"Machine Design 1","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["ME 312","ME 321"],"requirement":"ME 312, ME 321"},
-        {"code":"ME 414","title":"Mechanical Engineering Laboratory 2","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME 326","ME 323"],"requirement":"ME 326, ME 323"},
-        {"code":"ME 415","title":"ME Project Study 1","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["RES 321","TECHNO 101"],"requirement":"RES 321, TECHNO 101, 4th year standing"},
-        {"code":"ME 416","title":"Power Plant Design with Renewable Energy","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["ME 324","ME 323"],"requirement":"ME 324, ME 323"},
-        {"code":"ME ELECT 412","title":"Mechanical Engineering Elective 2 (Heating, Ventilating, Air-Conditioning & Refrigeration)","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["ME ELECT 321","ME 322"],"requirement":"ME ELECT 321, ME 322"}
-      ] },
-      { "title": "2nd Semester", "courses": [
-        {"code":"BOSH 101","title":"Basic Occupational Safety and Health","lectureHours":3,"laboratoryHours":0,"units":3,"prerequisites":["OJT"],"requirement":"MNGT 211, OJT"},
-        {"code":"ME 421","title":"Manufacturing & Industrial Processes with Plant Visits","lectureHours":1,"laboratoryHours":0,"units":1,"requirement":"4th year standing"},
-        {"code":"ME 422","title":"ME Laws, Ethics, Contracts, Codes & Standards","lectureHours":2,"laboratoryHours":0,"units":2,"prerequisites":["GE 107"],"requirement":"4th year standing, GE 107"},
-        {"code":"ME 424","title":"Machine Design 2","lectureHours":2,"laboratoryHours":3,"units":3,"prerequisites":["ME 413"],"requirement":"ME 413"},
-        {"code":"ME 425","title":"Mechanical Engineering Laboratory 3","lectureHours":0,"laboratoryHours":6,"units":2,"prerequisites":["ME 414","ME 416"],"requirement":"ME 414, ME 416"},
-        {"code":"ME 426","title":"ME Project Study 2","lectureHours":0,"laboratoryHours":3,"units":1,"prerequisites":["ME 415"],"requirement":"ME 415"},
-        {"code":"ME 427","title":"Industrial Plant Engineering","lectureHours":3,"laboratoryHours":3,"units":4,"prerequisites":["ME 411","ME 416"],"requirement":"ME 411, ME 416"}
-      ] }
-    ] }
-  ],
-};
-</script>
+    <script type="application/json" id="program-data">null</script>
     <script type="module">
       const SITE = {
         developer: {
@@ -1518,7 +1241,10 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         ],
       };
 
-      const PROGRAMS = window.CURRICULUM_PROGRAMS ?? {};
+      // One entry per JSON file in data/. Keep this in sync: build.mjs fails
+      // the build if a file in data/ is missing here (or vice versa).
+      const PROGRAM_SLUGS = ["civil", "electrical", "mechanical"];
+      const PROGRAMS = {};
 
       const FAILED_BAND = "failed";
       const COREQUISITE_PATTERN = /^co-req[.:]?\s*/i;
@@ -1575,6 +1301,7 @@ window.CURRICULUM_PROGRAMS.mechanical = {
       const gradeOptions = document.querySelector("#grade-options");
       const gradeStatus = document.querySelector("#grade-status");
       const themeToggle = document.querySelector("#theme-toggle");
+      const programSwitchTrack = document.querySelector("#program-switch");
       let gradesByCode = {};
       let activeCourse = null;
       let toastTimer = null;
@@ -1585,10 +1312,15 @@ window.CURRICULUM_PROGRAMS.mechanical = {
 
       initializeApplication();
 
-      function initializeApplication() {
+      async function initializeApplication() {
+        try {
+          Object.assign(PROGRAMS, await loadProgramData());
+        } catch (error) {
+          console.error(`Failed to load curriculum data: ${error.message}`);
+        }
         if (Object.keys(PROGRAMS).length === 0) {
           curriculumElement.textContent =
-            "Curriculum data did not load. Keep the data folder next to index.html, or open the file built into dist.";
+            "Curriculum data did not load. Serve this folder over HTTP (data/*.json cannot be read from file://), or open the file built into dist.";
           return;
         }
         history.scrollRestoration = "manual";
@@ -1596,6 +1328,25 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         bindEvents();
         window.addEventListener("hashchange", handleRouteChange);
         handleRouteChange();
+      }
+
+      async function loadProgramData() {
+        const inline =
+          document.getElementById("program-data")?.textContent.trim() ?? "";
+        if (inline && inline !== "null") {
+          // Built file: build.mjs already inlined data/*.json here.
+          return JSON.parse(inline);
+        }
+        const entries = await Promise.all(
+          PROGRAM_SLUGS.map(async (slug) => {
+            const response = await fetch(`data/${slug}.json`);
+            if (!response.ok) {
+              throw new Error(`${slug}.json responded with HTTP ${response.status}`);
+            }
+            return [slug, await response.json()];
+          }),
+        );
+        return Object.fromEntries(entries);
       }
 
       function readStoredValue(key) {
@@ -1758,13 +1509,11 @@ window.CURRICULUM_PROGRAMS.mechanical = {
           `${description} Includes a grade tracker.`;
         document.querySelector("#program-title").textContent = document.title;
         document.querySelector("#program-eyebrow").textContent = currentProgram.name;
-        document
-          .querySelector("#program-switch")
-          .replaceChildren(
-            ...Object.entries(PROGRAMS).map(([slug, program]) =>
-              createProgramChip(slug, program),
-            ),
-          );
+        const chips = Object.entries(PROGRAMS).map(([slug, program]) =>
+          createProgramChip(slug, program),
+        );
+        programSwitchTrack.replaceChildren(...chips);
+        syncProgramSwitch();
         document
           .querySelector("footer")
           .replaceChildren(
@@ -1791,6 +1540,48 @@ window.CURRICULUM_PROGRAMS.mechanical = {
         return createElement("a", properties, [
           createElement("span", { className: "program-code", textContent: program.code }),
         ]);
+      }
+
+      // The #liquid-glass-pill refraction map is a fixed 184x48 image, which
+      // only fits three 3.5rem chips. Any other shell width gets the plain
+      // blur instead of a stretched, smeared map.
+      const PILL_GLASS_WIDTH = 184;
+
+      function syncProgramSwitch() {
+        const shell = programSwitchTrack.closest(".program-switch");
+        shell.dataset.glass =
+          Math.abs(shell.offsetWidth - PILL_GLASS_WIDTH) <= 1 ? "exact" : "scaled";
+        const active = programSwitchTrack.querySelector('[aria-current="page"]');
+        if (active) {
+          programSwitchTrack.scrollLeft =
+            active.offsetLeft -
+            (programSwitchTrack.clientWidth - active.offsetWidth) / 2;
+        }
+      }
+
+      function handleProgramSwitchKeydown(event) {
+        const chips = [...programSwitchTrack.querySelectorAll(".program-chip")];
+        const currentIndex = chips.indexOf(document.activeElement);
+        if (currentIndex === -1) return;
+        let nextIndex = null;
+        if (event.key === "ArrowRight") {
+          nextIndex = Math.min(currentIndex + 1, chips.length - 1);
+        } else if (event.key === "ArrowLeft") {
+          nextIndex = Math.max(currentIndex - 1, 0);
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = chips.length - 1;
+        }
+        if (nextIndex === null) return;
+        event.preventDefault();
+        chips[nextIndex].focus();
+      }
+
+      let programSwitchFrame = 0;
+      function scheduleProgramSwitchSync() {
+        cancelAnimationFrame(programSwitchFrame);
+        programSwitchFrame = requestAnimationFrame(syncProgramSwitch);
       }
 
       function bindEvents() {
@@ -1820,6 +1611,8 @@ window.CURRICULUM_PROGRAMS.mechanical = {
           .querySelector("#export-image")
           .addEventListener("click", exportImageAsync);
         window.addEventListener("storage", handleStorageChange);
+        programSwitchTrack.addEventListener("keydown", handleProgramSwitchKeydown);
+        window.addEventListener("resize", scheduleProgramSwitchSync);
       }
 
       function createCourse(course, yearTitle, semesterTitle) {

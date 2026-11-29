@@ -1,0 +1,4 @@
+# Build output: `npm run build` inlines data/*.json into dist/index.html
+dist/
+
+node_modules/
