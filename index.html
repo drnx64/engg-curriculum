@@ -1025,6 +1025,27 @@
         background: color-mix(in srgb, var(--surface-raised) 55%, transparent);
         box-shadow: inset 0 1px 1px rgb(245 245 245 / 0.35);
       }
+      /* The refraction maps (#liquid-glass-* = feImage + feDisplacementMap)
+         re-filter the backdrop behind every sticky and fixed glass element on
+         each scroll frame. That is the single most expensive paint on a phone
+         GPU. Touch devices keep the frosted blur and drop only the
+         displacement. Delete this block to restore the full effect on phones. */
+      @media (pointer: coarse) {
+        .year-bar {
+          -webkit-backdrop-filter: blur(8px) saturate(180%);
+          backdrop-filter: blur(8px) saturate(180%);
+        }
+        .year > h2::before,
+        .semester-header::before {
+          -webkit-backdrop-filter: blur(6px) saturate(180%);
+          backdrop-filter: blur(6px) saturate(180%);
+        }
+        .program-switch[data-glass],
+        .back-to-top {
+          -webkit-backdrop-filter: blur(6px) saturate(180%);
+          backdrop-filter: blur(6px) saturate(180%);
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         ::before,
@@ -1307,6 +1328,9 @@
       let toastTimer = null;
       let scrollSaveTimer = null;
       let stickyHeadings = [];
+      let filterableRows = [];
+      let filterableSections = [];
+      let lastFilterQuery = null;
       let yearHeadingResizeObserver = null;
       let isStickyUpdateScheduled = false;
 
@@ -1386,7 +1410,13 @@
 
       function restoreScrollPosition(slug) {
         const savedPosition = Number(readStoredValue(createScrollKey(slug)));
-        window.scrollTo(0, Number.isFinite(savedPosition) ? savedPosition : 0);
+        // Instant: html has scroll-behavior: smooth, so the default would
+        // animate this jump across the whole page, keeping every sticky
+        // backdrop repaint running for the entire flight.
+        window.scrollTo({
+          top: Number.isFinite(savedPosition) ? savedPosition : 0,
+          behavior: "instant",
+        });
       }
 
       function findStartingProgramSlug() {
@@ -1471,6 +1501,7 @@
       function renderProgram() {
         applyProgramText();
         curriculumElement.replaceChildren(...curriculum.map(createYearSection));
+        collectFilterTargets();
         yearLinks.replaceChildren(...curriculum.map(createYearLink));
         gradeOptions.replaceChildren(
           ...currentProgram.gradeScale.map(createGradeOption),
@@ -2210,25 +2241,39 @@
         searchInput.focus();
       }
 
+      // Search reads a snapshot taken when the curriculum renders, so a
+      // keystroke walks a plain array instead of querying the whole document
+      // and re-reading every course title.
+      function collectFilterTargets() {
+        filterableRows = [
+          ...curriculumElement.querySelectorAll("tr[data-course-code]"),
+        ];
+        filterableSections = [
+          ...curriculumElement.querySelectorAll(".semester, .year"),
+        ];
+        for (const row of filterableRows) {
+          row.dataset.search =
+            `${row.dataset.courseCode} ${row.querySelector(".course-title").textContent}`.toLowerCase();
+        }
+        lastFilterQuery = null;
+      }
+
       function filterCourses() {
         const query = searchInput.value.trim().toLowerCase();
         searchClearButton.hidden = query === "";
-        document.querySelectorAll("tr[data-course-code]").forEach((row) => {
-          row.hidden = !matchesQuery(row, query);
-        });
-        for (const selector of [".semester", ".year"]) {
-          document.querySelectorAll(selector).forEach((section) => {
-            section.hidden = !section.querySelector("tbody tr:not([hidden])");
-          });
-        }
-        emptyMessage.hidden = Boolean(
-          document.querySelector("tbody tr:not([hidden])"),
-        );
-      }
+        if (query === lastFilterQuery) return;
+        lastFilterQuery = query;
 
-      function matchesQuery(row, query) {
-        const searchableText = `${row.dataset.courseCode} ${row.querySelector(".course-title").textContent}`;
-        return searchableText.toLowerCase().includes(query);
+        let visibleRows = 0;
+        for (const row of filterableRows) {
+          const isMatch = query === "" || row.dataset.search.includes(query);
+          row.hidden = !isMatch;
+          if (isMatch) visibleRows += 1;
+        }
+        for (const section of filterableSections) {
+          section.hidden = !section.querySelector("tbody tr:not([hidden])");
+        }
+        emptyMessage.hidden = visibleRows > 0;
       }
 
       function observeYearHeadingWidths() {
@@ -2265,9 +2310,16 @@
 
       function updateStuckHeadings() {
         isStickyUpdateScheduled = false;
-        for (const { element, stickyOffset } of stickyHeadings) {
-          const isStuck = element.getBoundingClientRect().top <= stickyOffset + 0.5;
-          const nextValue = String(isStuck);
+        // Read every rect first, then write. Interleaving reads and writes
+        // forces a synchronous layout once per heading on every scroll frame,
+        // which is what makes scrolling stutter on phones.
+        const stuckStates = stickyHeadings.map(({ element, stickyOffset }) => ({
+          element,
+          nextValue: String(
+            element.getBoundingClientRect().top <= stickyOffset + 0.5,
+          ),
+        }));
+        for (const { element, nextValue } of stuckStates) {
           if (element.dataset.stuck !== nextValue) element.dataset.stuck = nextValue;
         }
       }
@@ -2285,8 +2337,9 @@
       function markCurrentYear(entries) {
         for (const entry of entries.filter((item) => item.isIntersecting)) {
           yearLinks.querySelectorAll("a").forEach((link) => {
-            link.ariaCurrent =
+            const nextValue =
               link.dataset.yearId === entry.target.id ? "true" : null;
+            if (link.ariaCurrent !== nextValue) link.ariaCurrent = nextValue;
           });
         }
       }
